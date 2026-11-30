@@ -103,6 +103,28 @@ holding domain logic shared between the two apps:
   `liftcore/src/test/resources/fixtures/`; never edit either here, or
   regenerate them from this parser.
 - **`Format`** — `Double.trimZeros()`, the one shared numeric-display rule.
+- **`DoughFormula`** / **`DoughStyles`** (`Dough.kt`, 1.12.0) — the Dough
+  tool's baker's-percentage maths, style table, yeast types, fermentations,
+  and every string it shows, shares or saves. Flour is
+  `T / (1 + sum of the other percents / 100)` with `T` = pieces x piece
+  grams, so `T` stays fixed when the yeast changes; yeast is
+  `(style yeast x type factor) x fermentation factor`, in that order.
+  Rounding is half-up on the shortest decimal string
+  (`BigDecimal.valueOf(v).setScale(n, HALF_UP)`), once, last; shown digits
+  group with "," in every locale; saved recipe lines are grams with no
+  grouping, and a row that rounds to 0 is left out. A blank, NaN or negative
+  percent reads as 0.
+- **`RecipeText`** / **`ShoppingListText`** (`CookText.kt`, 1.12.0) — a
+  recipe's and a shopping list's Share/Print text. Aisles are given to
+  `ShoppingListText`, never matched; there is no `Recipe` overload and no
+  list aggregator, which each Android app keeps for itself.
+  **`ShoppingAmountFormat`** is the list's amount formatter (two decimals
+  half-up, a count bare, units sorted, " + " between), ported from LIFT
+  Android's `cookDisplay`. All three are checked against dugcanlift-kit's
+  `data/dough-cases.json`, `recipe-text-cases.json` and
+  `shopping-text-cases.json`, copied byte for byte with their `.sha256` to
+  `liftcore/src/test/resources/fixtures/`; never edit them here, or
+  regenerate them from this code.
 
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
