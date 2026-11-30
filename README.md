@@ -125,6 +125,21 @@ holding domain logic shared between the two apps:
   `shopping-text-cases.json`, copied byte for byte with their `.sha256` to
   `liftcore/src/test/resources/fixtures/`; never edit them here, or
   regenerate them from this code.
+- **`PlanDayTotals`** (`PlanDayTotals.kt`, 1.13.0) — a planned day's
+  calories, protein, carbs and fat for Cook → Plan:
+  `lines(meals: List<Figures?>, goal: Figures?)` gives "1640 of 1748 kcal ·
+  from 3 of 4 meals" and "Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55
+  of 49 g", or nothing when no meal has nutrition. A meal with no nutrition,
+  or the all-zero "macros not set" shape (`hasNutrition`; fiber does not
+  count), is left out of the sums, never counted as zero; a missing goal or
+  one with 0 calories reads totals only. Each number is rounded once, last,
+  half-up on the shortest decimal string (`DecimalText`, as Dough), with no
+  grouping. `Figures(nutrition, scale)` builds a meal's figures from a
+  `RecipeNutrition` times its servings. Checked against dugcanlift-kit's
+  `data/plan-day-totals-cases.json`, copied byte for byte with its `.sha256`
+  to `liftcore/src/test/resources/fixtures/`; never edit either here, or
+  regenerate them from this code. Spec: LIFT superproject
+  `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`.
 
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
