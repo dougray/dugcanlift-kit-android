@@ -27,13 +27,16 @@ object ShoppingAmountFormat {
 
     /**
      * Units sorted, joined with " + ", and a count ([IngredientParser.COUNT_UNIT]) printed bare --
-     * "2", not "2 x banana". An empty map is an empty string.
+     * "2", not "2 x banana". An empty unit is a count too, as LiftKit's Swift `isCount` reads it:
+     * Android stores JSON and keeps the sentinel, but SwiftData reads it back as "", and the
+     * formatters on both platforms give the same answer for the same map. An empty map is an empty
+     * string.
      */
     fun label(amounts: Map<String, Double>): String =
         amounts.entries
             .sortedBy { it.key }
             .joinToString(" + ") { (unit, value) ->
-                if (unit == IngredientParser.COUNT_UNIT) amount(value) else "${amount(value)} $unit"
+                if (unit == IngredientParser.COUNT_UNIT || unit.isEmpty()) amount(value) else "${amount(value)} $unit"
             }
 }
 

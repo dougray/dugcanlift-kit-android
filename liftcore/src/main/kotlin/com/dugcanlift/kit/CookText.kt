@@ -1,5 +1,7 @@
 package com.dugcanlift.kit
 
+import java.util.Locale
+
 /**
  * A recipe as plain text, for Share and Print. Neither is a send and nothing is recorded.
  *
@@ -73,7 +75,8 @@ object RecipeText {
  * ```
  *
  * Each line is `[ ]` or `[x]`, the name, then `, ` and the amounts ([ShoppingAmountFormat]) with
- * any text that never parsed appended after them, joined with " + ". A note sits on its own line
+ * any text that never parsed appended after them, joined with " + " -- except unparsed text equal
+ * to the line's name (trimmed, in any case), which is not printed twice. A note sits on its own line
  * under it. Grouped, each section's aisle is a heading and the lines are indented; ungrouped,
  * there are no headings and no indent. An empty section is skipped, and there is no trailing
  * newline. Aisles are **given** to it, never matched here, so the fixture does not depend on any
@@ -107,9 +110,13 @@ object ShoppingListText {
             // A null aisle while grouped prints an empty heading, as the JS reference's join does.
             if (grouped) out += section.aisle ?: ""
             for (line in section.lines) {
+                // Unparsed text that only repeats the line's own name is not printed again: a
+                // line that never parsed is named by its raw text, and "salt to taste, salt to
+                // taste" says nothing twice.
+                val name = folded(line.name)
                 val parts = buildList {
                     if (line.amounts.isNotEmpty()) add(ShoppingAmountFormat.label(line.amounts))
-                    addAll(line.unparsed)
+                    addAll(line.unparsed.filter { folded(it) != name })
                 }.joinToString(" + ")
                 val box = if (line.checked) "[x]" else "[ ]"
                 out += "$indent$box ${line.name}" + (if (parts.isNotEmpty()) ", $parts" else "")
@@ -118,4 +125,7 @@ object ShoppingListText {
         }
         return out.joinToString("\n")
     }
+
+    /** The JS reference's `t.trim().toLowerCase()`. */
+    private fun folded(text: String): String = text.trim().lowercase(Locale.ROOT)
 }

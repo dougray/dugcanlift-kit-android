@@ -129,4 +129,11 @@ class CookTextTest {
         assertEquals("2 + 300 g", ShoppingAmountFormat.label(mapOf("g" to 300.0, IngredientParser.COUNT_UNIT to 2.0)))
         assertEquals("", ShoppingAmountFormat.label(emptyMap()))
     }
+
+    @Test
+    fun `label prints an empty unit bare, as a count`() {
+        // LiftKit's SwiftData store reads the count sentinel back as "": the formatters agree.
+        assertEquals("2", ShoppingAmountFormat.label(mapOf("" to 2.0)))
+        assertEquals("2 + 400 g", ShoppingAmountFormat.label(mapOf("g" to 400.0, "" to 2.0)))
+    }
 }
