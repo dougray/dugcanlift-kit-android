@@ -148,6 +148,35 @@ holding domain logic shared between the two apps:
   empty unit bare, as a count, matching LiftKit 1.19.1, whose SwiftData
   store reads the count sentinel back as "".
 
+- **`CookMode`** (`CookMode.kt`, 1.14.0) — Cook mode's paging and scaling,
+  the twin of the iOS kit's `CookMode` and `cook/web/cook-mode.js`. A value:
+  `next()`, `back()`, `goTo(i)` and `stepServings(delta)` return the new
+  state. Blank steps dropped; Next stops at the last step (no wrap); servings
+  start at the recipe's own, 0, negative or missing reading as 1, and step by
+  1 with a floor of 1; `ingredientLines` is each `RecipeIngredient`'s
+  `displayText` with its quantity times `factor`, an unparsed line its raw
+  text. Numbers in step text never scale. `IngredientLine` is a typealias of
+  `RecipeIngredient`.
+- **`RecipeTags`** (`RecipeTags.kt`, 1.14.0) — the tag rule every Cook build
+  shares: trimmed, blank dropped, first-typed case kept, one tag per spelling
+  ignoring case (locale-free `lowercase()`), order as entered; `lenient` reads
+  a backup's `tags` (not an array is none, non-strings dropped); `union` is a
+  restore (local first, nothing removed); `chips` is most-used first, ties and
+  spellings by code point; `selection(after:)` falls back to All (null) when a
+  chip vanishes; `suggestions` for the editor. The rule never cuts; the
+  editor stops at `EDITOR_MAX_LENGTH` (40). Storage is each app's own.
+
+- **`PhotoRecipeText`** / **`PhotoPreparation`** (1.14.0) — photo import's
+  shared rules. `PhotoRecipeText.join` turns pictures (blocks of lines) into
+  the caption box's text: lines trimmed, empties dropped, blocks and pictures a
+  blank line apart, at most `MAX_PICTURES` (4); `joinStrips` keeps a line seen
+  twice across a strip seam once; `wordAccuracy` is the 0.90 quality bar.
+  `PhotoPreparation` is the written recipe Android and the web share
+  (dugcanlift-kit `ocr/PREPARATION.md`, numbers in `ocr/preparation.json`):
+  Rec. 601 gray, invert below a mean of 127.5, short side at least 1200 px and
+  long side at most 3000 px (the cap wins), a picture taller than 2.5 : 1 read
+  in 3000 px strips overlapping 100 px, then a 1st-99th percentile stretch.
+
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
@@ -222,6 +251,28 @@ build if network code or an `http` literal appears outside `MapDownload.kt`,
 OkHttp outside `MapNetworkGuard.kt`, or a style is loaded from anything but a
 `Style.Builder` of local JSON.
 
+## What's in `liftocr` (1.14.0)
+
+`liftocr` is an **Android library**: "Import from a photo" on Android. Apps
+only, and it adds about 7.5 MB (arm64-v8a) / 5.5 MB (armeabi-v7a) of native
+code plus 2 MB of language data to an APK (`liftocr/VENDOR.md`).
+
+- **`TesseractRecipeReader`** -- `text(uris)` decodes up to four Photo Picker
+  pictures, prepares each with `PhotoPreparation`, reads it with Tesseract
+  (Tesseract4Android 4.9.0, LSTM only, `PSM_AUTO`, `eng` from `tessdata_fast`
+  bundled here) strip by strip, and joins with `PhotoRecipeText`. Nothing is
+  stored or sent; the language data is copied once to
+  `noBackupFilesDir/liftocr/tessdata/` and checked by size and hash. `close()`
+  frees Tesseract.
+- **`PhotoDecoding`** -- upright decoding: `ImageDecoder` on API 28+, EXIF
+  rotation by hand on 26-27, sampled so neither side exceeds 6000 px.
+
+No permission and no network code (`NoNetworkTest`). It depends on `liftcore`
+at compile time only, as `liftmap` does, so an app links `liftcore` itself.
+`ReadingQualityTest` runs on an emulator in CI: the kit's three synthetic
+pictures at 0.90 word accuracy, a rotated photo, a tall screenshot in strips.
+Tesseract4Android is on JitPack, not Maven Central; see `liftocr/VENDOR.md`.
+
 ## Coordinates
 
 Through 1.10.0 this repo published one module, and consumers depended on it as
@@ -240,6 +291,7 @@ JitPack serves a multi-module build per module, as far as is known in the form
 ```kotlin
 implementation("com.github.dougray.dugcanlift-kit-android:liftcore:<tag>")
 implementation("com.github.dougray.dugcanlift-kit-android:liftmap:<tag>")
+implementation("com.github.dougray.dugcanlift-kit-android:liftocr:<tag>")   // 1.14.0+
 ```
 
 Confirm the exact coordinates at tag time with a throwaway tag (build it on
