@@ -7,7 +7,7 @@ import org.json.JSONArray
  * `RecipeTags` and the web's `cook/web/tags.js` (`LiftRecipeTags`). Storage is each app's own (a
  * `tags` field on the app's recipe JSON on Android); nothing here stores anything.
  *
- * - A tag is trimmed; a blank one is dropped; it keeps the case it was first typed in.
+ * - A tag is trimmed (the parser's whitespace set, JavaScript's `trim()`); a blank one is dropped; it keeps the case it was first typed in.
  * - Two tags equal ignoring case ([String.lowercase], which is locale-free) are one tag, the first
  *   kept. Order is as entered.
  * - The rule never cuts a tag. The editor's field stops at [EDITOR_MAX_LENGTH]; a longer tag
@@ -26,7 +26,7 @@ object RecipeTags {
         val seen = HashSet<String>()
         val out = ArrayList<String>()
         for (raw in tags) {
-            val tag = raw.trim()
+            val tag = IngredientParser.trimmedOfWhitespace(raw)
             if (tag.isEmpty()) continue
             if (seen.add(key(tag))) out += tag
         }
@@ -81,8 +81,8 @@ object RecipeTags {
     /** Whether a recipe with [tags] shows under [chip]; a null chip is All. */
     fun matches(tags: List<String>, chip: String?): Boolean {
         if (chip == null) return true
-        val wanted = key(chip.trim())
-        return tags.any { key(it.trim()) == wanted }
+        val wanted = key(chip)
+        return normalize(tags).any { key(it) == wanted }
     }
 
     /**
@@ -92,7 +92,7 @@ object RecipeTags {
      */
     fun selection(after: String?, chips: List<String>): String? {
         if (after == null) return null
-        val wanted = key(after.trim())
+        val wanted = key(after)
         return chips.firstOrNull { key(it) == wanted }
     }
 
@@ -102,8 +102,8 @@ object RecipeTags {
      * recipe lacks.
      */
     fun suggestions(typed: String, existing: List<String>, chips: List<String>): List<String> {
-        val needle = key(typed.trim())
-        val have = existing.mapTo(HashSet()) { key(it.trim()) }
+        val needle = key(IngredientParser.trimmedOfWhitespace(typed))
+        val have = normalize(existing).mapTo(HashSet()) { key(it) }
         return chips.filter { key(it) !in have && key(it).contains(needle) }
     }
 

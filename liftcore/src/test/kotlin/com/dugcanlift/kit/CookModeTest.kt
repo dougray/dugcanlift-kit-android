@@ -48,6 +48,25 @@ class CookModeTest {
     }
 
     @Test
+    fun blankIsTheParsersWhitespace() {
+        // U+FEFF is whitespace to every parser; U+001C is not, to any of them.
+        assertEquals(listOf("\u001C"), CookMode(listOf("\uFEFF\u00A0", "\u001C"), 1.0).steps)
+    }
+
+    @Test
+    fun aFractionalRecipeStartsAtOneServing() {
+        val mode = CookMode(three, 0.5)
+        assertEquals(1.0, mode.servings, 0.0)
+        assertEquals(2.0, mode.factor, 0.0)
+    }
+
+    @Test
+    fun aLineWithNoQuantityIsItsRawText() {
+        val line = IngredientLine(rawText = "Parsley to serve", item = "parsley", qty = null)
+        assertEquals(listOf("Parsley to serve"), CookMode(three, 1.0).ingredientLines(listOf(line)))
+    }
+
+    @Test
     fun noStepsSaysSo() {
         val mode = CookMode(listOf(" "), 2.0)
         assertFalse(mode.hasSteps)

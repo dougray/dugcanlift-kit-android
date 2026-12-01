@@ -148,6 +148,16 @@ holding domain logic shared between the two apps:
   empty unit bare, as a count, matching LiftKit 1.19.1, whose SwiftData
   store reads the count sentinel back as "".
 
+- **`ShoppingAisle`** (`ShoppingAisle.kt`, 1.14.0) — the shopping list's
+  aisle, the twin of the iOS kit's `ShoppingAisle` and `cook/web/aisles.js`:
+  ten aisles in display order with their ids and headings; `of(name, unit)`
+  (a can/jar/tin unit is Canned & jarred first; then NFC, lowercase, words,
+  the longest table phrase, ties to the latest start, plural s/es dropped; no
+  match is Other); `forKey(key, ingredients)` for a derived line;
+  `addedItem` / `ofAddedText` for an added line (the parser, then the
+  "Name, amounts" shape); `grouped`. `TABLE` is `aisles.js`'s table entry for
+  entry. Checked against dugcanlift-kit's `data/aisles-cases.json`, copied
+  byte for byte with its `.sha256`; never edit either here.
 - **`CookMode`** (`CookMode.kt`, 1.14.0) — Cook mode's paging and scaling,
   the twin of the iOS kit's `CookMode` and `cook/web/cook-mode.js`. A value:
   `next()`, `back()`, `goTo(i)` and `stepServings(delta)` return the new

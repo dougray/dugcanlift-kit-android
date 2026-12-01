@@ -17,6 +17,11 @@ class RecipeTagsTest {
     }
 
     @Test
+    fun trimIsTheParsersWhitespace() {
+        assertEquals(listOf("quick", "\u001Cx"), RecipeTags.normalize(listOf("\uFEFFquick\u3000", "\u001Cx")))
+    }
+
+    @Test
     fun normalizeNeverCuts() {
         val long = "a".repeat(RecipeTags.EDITOR_MAX_LENGTH + 20)
         assertEquals(listOf(long), RecipeTags.normalize(listOf(long)))

@@ -17,13 +17,14 @@ typealias IngredientLine = RecipeIngredient
  * Compose screen holds it as `var mode by remember { mutableStateOf(CookMode(…)) }` and writes
  * `mode = mode.next()`.
  *
- * - Blank steps are dropped; the rest are shown as written.
+ * - Blank steps (the parser's whitespace set) are dropped; the rest are shown as written.
  * - Next stops at the last step and Back at the first: no wrap.
- * - Servings start at the recipe's own; 0, a negative or a missing (NaN) servings reads as 1, so a
- *   factor is never a division by zero. The stepper moves by 1 and never goes below 1.
- * - A parsed line reads its quantity times [factor] (the shared `trimZeros` rule), its unit with
- *   the count sentinel dropped, then its item: [RecipeIngredient.displayText], scaled. An unparsed
- *   line is its raw text, unchanged. **Numbers inside step text never scale**: a step is text, and
+ * - Servings start at the recipe's own (at least 1); 0, a negative or a missing (NaN) servings
+ *   reads as 1, so a factor is never a division by zero. The stepper moves by 1 and never goes
+ *   below 1.
+ * - A line with an item and a finite quantity reads its quantity times [factor] (the shared
+ *   `trimZeros` rule), its unit with the count sentinel dropped, then its item. Any other line is
+ *   its raw text, unchanged. **Numbers inside step text never scale**: a step is text, and
  *   "bake 20 minutes at 400" for twice the people is still 20 minutes at 400.
  */
 data class CookMode private constructor(
@@ -37,10 +38,10 @@ data class CookMode private constructor(
     val servings: Double
 ) {
     constructor(steps: List<String>, recipeServings: Double?) : this(
-        steps = steps.filter { it.isNotBlank() },
+        steps = steps.filter { IngredientParser.trimmedOfWhitespace(it).isNotEmpty() },
         recipeServings = baseServings(recipeServings),
         index = 0,
-        servings = baseServings(recipeServings)
+        servings = maxOf(MIN_SERVINGS, baseServings(recipeServings))
     )
 
     val hasSteps: Boolean get() = steps.isNotEmpty()
@@ -67,12 +68,18 @@ data class CookMode private constructor(
     /** The stepper: by [delta] (±1 on every build), never below 1. */
     fun stepServings(delta: Double): CookMode {
         val moved = servings + delta
-        return copy(servings = if (moved.isFinite()) maxOf(MIN_SERVINGS, moved) else servings)
+        return copy(servings = if (moved >= MIN_SERVINGS) moved else MIN_SERVINGS)
     }
 
     /** Each ingredient as the sheet shows it, scaled by [factor], in the recipe's order. */
     fun ingredientLines(ingredients: List<RecipeIngredient>): List<String> =
-        ingredients.map { line -> line.copy(qty = line.qty?.let { it * factor }).displayText }
+        ingredients.map { line ->
+            val item = line.item
+            val qty = line.qty
+            if (item == null || qty == null || !qty.isFinite()) return@map line.rawText
+            val unit = line.unit?.takeUnless { it.isEmpty() || it == IngredientParser.COUNT_UNIT }?.let { " $it" } ?: ""
+            "${(qty * factor).trimZeros()}$unit $item"
+        }
 
     companion object {
         const val NO_STEPS = "This recipe has no steps yet."
