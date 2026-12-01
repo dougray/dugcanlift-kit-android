@@ -141,6 +141,13 @@ holding domain logic shared between the two apps:
   regenerate them from this code. Spec: LIFT superproject
   `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`.
 
+  **1.12.1:** unparsed text equal to the line's name (trimmed, any case) is
+  not printed again, so a line that never parsed reads "[ ] salt to taste",
+  not "[ ] salt to taste, salt to taste" (fixture case
+  `unparsed-line-reads-once`); and `ShoppingAmountFormat.label` prints an
+  empty unit bare, as a count, matching LiftKit 1.19.1, whose SwiftData
+  store reads the count sentinel back as "".
+
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
