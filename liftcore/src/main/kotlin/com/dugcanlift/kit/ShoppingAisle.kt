@@ -8,8 +8,8 @@ import java.text.Normalizer
  *
  * The Kotlin twin of the iOS kit's `ShoppingAisle` and the web's `cook/web/aisles.js`, all three
  * tested against dugcanlift-kit's `data/aisles-cases.json`, written by hand before any matcher and
- * copied here byte for byte with its `.sha256`. [TABLE] is `aisles.js`'s table entry for entry:
- * change it in all three or none.
+ * copied here byte for byte with its `.sha256`. [TABLE] is `aisles.js`'s table entry for entry
+ * (504 phrases, as of dugcanlift-kit `shopping-aisles` a13cca0): change it in all three or none.
  *
  * - A unit of can, cans, jar, jars, tin or tins is [CANNED], checked first.
  * - Otherwise the name is NFC-normalized, lowercased and split on runs of anything that is not a
