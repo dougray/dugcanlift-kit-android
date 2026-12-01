@@ -42,11 +42,16 @@ class PhotoPreparationTest {
 
     @Test
     fun stretchMapsThePercentilesToTheEnds() {
+        // n = 100: lo is index floor(99 / 100) = 0, hi is index ceil(9801 / 100) = 99.
         val ramp = IntArray(100) { 100 + it } // 100..199
+        assertEquals(100 to 199, PhotoPreparation.stretchBounds(ramp))
         val out = PhotoPreparation.stretch(ramp)
         assertEquals(0, out[0])
-        assertEquals(255, out[98])
+        assertEquals(252, out[98]) // round(98 * 255 / 99)
         assertEquals(255, out[99])
+        // n = 201: lo is index 2, hi is index 198.
+        val longer = IntArray(201) { it }
+        assertEquals(2 to 198, PhotoPreparation.stretchBounds(longer))
         assertArrayEquals(intArrayOf(9, 9, 9), PhotoPreparation.stretch(intArrayOf(9, 9, 9)))
     }
 

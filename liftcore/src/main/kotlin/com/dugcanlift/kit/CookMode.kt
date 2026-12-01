@@ -19,8 +19,8 @@ typealias IngredientLine = RecipeIngredient
  *
  * - Blank steps (the parser's whitespace set) are dropped; the rest are shown as written.
  * - Next stops at the last step and Back at the first: no wrap.
- * - Servings start at the recipe's own (at least 1); 0, a negative or a missing (NaN) servings
- *   reads as 1, so a factor is never a division by zero. The stepper moves by 1 and never goes
+ * - Servings start at the recipe's own (at least 1); 0, a negative, a missing (NaN) or a
+ *   sentinel servings below [MIN_RECIPE_SERVINGS] reads as 1, so a factor is never a division by zero. The stepper moves by 1 and never goes
  *   below 1.
  * - A line with an item and a finite quantity reads its quantity times [factor] (the shared
  *   `trimZeros` rule), its unit with the count sentinel dropped, then its item. Any other line is
@@ -86,7 +86,14 @@ data class CookMode private constructor(
         const val MIN_SERVINGS = 1.0
         const val SERVINGS_STEP = 1.0
 
+        /**
+         * Below this a recipe's servings is not a count: the iOS kit stores a recipe saved with
+         * blank servings as `ShoppingList`'s 0.0001 sentinel, and a backup can carry it here.
+         * Scaling by it read "40000 cup rice". Such a recipe reads as 1, as 0 does, in both kits.
+         */
+        const val MIN_RECIPE_SERVINGS = 0.001
+
         private fun baseServings(servings: Double?): Double =
-            if (servings != null && servings.isFinite() && servings > 0) servings else 1.0
+            if (servings != null && servings.isFinite() && servings >= MIN_RECIPE_SERVINGS) servings else 1.0
     }
 }

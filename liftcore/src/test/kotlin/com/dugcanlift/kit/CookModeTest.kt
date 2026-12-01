@@ -87,6 +87,16 @@ class CookModeTest {
     }
 
     @Test
+    fun theBlankServingsSentinelScalesAsOne() {
+        // A recipe saved with blank servings on iPhone is stored as 0.0001.
+        val mode = CookMode(three, 0.0001)
+        assertEquals(1.0, mode.recipeServings, 0.0)
+        assertEquals(1.0, mode.factor, 0.0)
+        assertEquals(listOf("4 cups rice"), mode.ingredientLines(listOf(IngredientParser.parse("4 cups rice"))))
+        assertEquals(0.001, CookMode(three, 0.001).recipeServings, 0.0)
+    }
+
+    @Test
     fun servingsStepByOneWithAFloorOfOne() {
         var mode = CookMode(three, 2.0)
         assertEquals(2.0, mode.servings, 0.0)

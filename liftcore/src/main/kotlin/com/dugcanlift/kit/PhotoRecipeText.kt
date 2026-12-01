@@ -6,7 +6,8 @@ package com.dugcanlift.kit
  * `ocr/web/photo-text.js`; every build ends in this step, so a picture reads the same everywhere
  * once its lines are known.
  *
- * A picture is a list of blocks, a block a list of lines. Each line is trimmed and an empty one
+ * A picture is a list of blocks, a block a list of lines. Each line is trimmed (the parser's
+ * whitespace set, as in every build) and an empty one
  * dropped; a block's lines are joined by "\n"; blocks, and pictures, are separated by one blank
  * line; an empty block or picture is dropped. No cleaning beyond that: the person checks the
  * split, and `IngredientParser` reads every number from the approved text.
@@ -62,10 +63,12 @@ object PhotoRecipeText {
         return maxOf(0.0, 1.0 - previous[got.size].toDouble() / ref.size)
     }
 
+    /** Split on the parser's whitespace set, as every build splits. */
     private fun words(text: String): List<String> =
-        text.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        IngredientParser.normalizeWhitespace(text).lowercase().split(' ').filter { it.isNotEmpty() }
 
     /** Lines trimmed, empty lines and then empty blocks dropped. */
     private fun cleaned(blocks: List<List<String>>): List<List<String>> =
-        blocks.map { block -> block.map { it.trim() }.filter { it.isNotEmpty() } }.filter { it.isNotEmpty() }
+        blocks.map { block -> block.map(IngredientParser::trimmedOfWhitespace).filter { it.isNotEmpty() } }
+            .filter { it.isNotEmpty() }
 }

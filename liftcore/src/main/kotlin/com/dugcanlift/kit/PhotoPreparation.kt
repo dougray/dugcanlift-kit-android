@@ -1,6 +1,5 @@
 package com.dugcanlift.kit
 
-import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -30,8 +29,8 @@ object PhotoPreparation {
     const val MAX_LONG_SIDE_PX = 3000
     const val STRIP_ASPECT = 2.5
     const val STRIP_OVERLAP_PX = 100
-    const val STRETCH_LOW_PERCENTILE = 1.0
-    const val STRETCH_HIGH_PERCENTILE = 99.0
+    const val STRETCH_LOW_PERCENTILE = 1
+    const val STRETCH_HIGH_PERCENTILE = 99
 
     /** ARGB pixels to 0-255 gray. Alpha is ignored. */
     fun gray(argb: IntArray): IntArray = IntArray(argb.size) { i ->
@@ -82,24 +81,34 @@ object PhotoPreparation {
         return out
     }
 
-    /** The gray value at a percentile, nearest rank: the ⌈p/100 · n⌉-th smallest. */
-    fun percentile(gray: IntArray, p: Double): Int {
-        if (gray.isEmpty()) return 0
+    /**
+     * The stretch's two ends, from the sorted gray values (`n` of them): `lo` at index
+     * ⌊(n − 1) · 1 / 100⌋ and `hi` at ⌈(n − 1) · 99 / 100⌉, both worked in integers
+     * (PREPARATION.md step 5).
+     */
+    fun stretchBounds(gray: IntArray): Pair<Int, Int> {
+        if (gray.isEmpty()) return 0 to 0
         val counts = IntArray(256)
         gray.forEach { counts[it.coerceIn(0, 255)]++ }
-        val rank = max(1, ceil(p / 100.0 * gray.size).toInt())
-        var seen = 0
+        val last = gray.size.toLong() - 1
+        val low = STRETCH_LOW_PERCENTILE.toLong()
+        val high = STRETCH_HIGH_PERCENTILE.toLong()
+        return valueAt(counts, last * low / 100) to valueAt(counts, (last * high + 99) / 100)
+    }
+
+    /** The value at a 0-based index of the sorted values, read from their histogram. */
+    private fun valueAt(counts: IntArray, index: Long): Int {
+        var seen = 0L
         for (v in 0..255) {
             seen += counts[v]
-            if (seen >= rank) return v
+            if (seen > index) return v
         }
         return 255
     }
 
     /** The 1st percentile to 0 and the 99th to 255, linearly, clamped; flat pictures unchanged. */
     fun stretch(gray: IntArray): IntArray {
-        val lo = percentile(gray, STRETCH_LOW_PERCENTILE)
-        val hi = percentile(gray, STRETCH_HIGH_PERCENTILE)
+        val (lo, hi) = stretchBounds(gray)
         if (hi <= lo) return gray.copyOf()
         val span = (hi - lo).toDouble()
         return IntArray(gray.size) { i ->

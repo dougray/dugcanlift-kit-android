@@ -15,7 +15,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -34,12 +33,7 @@ class ReadingQualityTest {
 
     @After fun close() = reader.close()
 
-    private fun asset(name: String): ByteArray {
-        // TODO(liftocr): drop once dugcanlift-kit's ocr/fixtures are copied in (shopping-aisles).
-        assumeTrue("dugcanlift-kit's ocr/fixtures are not copied in yet",
-            testContext.assets.list("ocr")?.contains(name) == true)
-        return testContext.assets.open("ocr/$name").use { it.readBytes() }
-    }
+    private fun asset(name: String) = testContext.assets.open("ocr/$name").use { it.readBytes() }
     private fun bitmap(name: String): Bitmap =
         BitmapFactory.decodeByteArray(asset(name), 0, asset(name).size, BitmapFactory.Options().apply {
             inPreferredConfig = Bitmap.Config.ARGB_8888
@@ -71,6 +65,12 @@ class ReadingQualityTest {
     @Test fun picturesJoinInTheOrderGiven() {
         val text = runBlocking { reader.text(listOf(uriOf("light.png"), uriOf("dark.png"))) }
         assertReads("light + dark", text, reference.trim() + "\n\n" + reference.trim())
+    }
+
+    /** The kit's tall screenshot (`tall.png`, its text `tall.txt`), read in strips. */
+    @Test fun aTallScreenshotFixtureIsReadInStrips() {
+        val expected = String(asset("tall.txt"), Charsets.UTF_8)
+        assertReads("tall.png", read("tall.png"), expected)
     }
 
     /**

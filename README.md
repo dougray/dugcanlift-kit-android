@@ -162,7 +162,8 @@ holding domain logic shared between the two apps:
   the twin of the iOS kit's `CookMode` and `cook/web/cook-mode.js`. A value:
   `next()`, `back()`, `goTo(i)` and `stepServings(delta)` return the new
   state. Blank steps dropped; Next stops at the last step (no wrap); servings
-  start at the recipe's own, 0, negative or missing reading as 1, and step by
+  start at the recipe's own, 0, negative, missing or below 0.001 (the iOS
+  kit's blank-servings sentinel) reading as 1, and step by
   1 with a floor of 1; `ingredientLines` is each `RecipeIngredient`'s
   `displayText` with its quantity times `factor`, an unparsed line its raw
   text. Numbers in step text never scale. `IngredientLine` is a typealias of
@@ -186,6 +187,8 @@ holding domain logic shared between the two apps:
   Rec. 601 gray, invert below a mean of 127.5, short side at least 1200 px and
   long side at most 3000 px (the cap wins), a picture taller than 2.5 : 1 read
   in 3000 px strips overlapping 100 px, then a 1st-99th percentile stretch.
+  Checked against the kit's `ocr/preparation.json` and hand-worked
+  `preparation-cases.json`, copied to `fixtures/ocr/` with `ocr-files.sha256`.
 
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
