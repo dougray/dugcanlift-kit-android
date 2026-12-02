@@ -36,7 +36,7 @@ jobs:
       # The exact command jitpack.yml runs on a tag, so a tag never discovers
       # a publishing problem CI could have caught.
       - name: Publish to Maven local (dry run)
-        run: ./gradlew :liftcore:publishToMavenLocal :liftmap:publishToMavenLocal -PKIT_VERSION=ci
+        run: ./gradlew :liftcore:publishToMavenLocal :liftmap:publishToMavenLocal :liftocr:publishToMavenLocal -PKIT_VERSION=ci
 
       - name: Upload test report
         if: always()
@@ -46,5 +46,47 @@ jobs:
           path: |
             liftcore/build/reports/tests/test
             liftmap/build/reports/tests
+            liftocr/build/reports/tests
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Tesseract reads the kit's three synthetic pictures on an emulator, held to
+  # the 0.90 word-accuracy bar every Android and web build shares.
+  liftocr-emulator:
+    name: liftocr on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instrumented tests
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: ./gradlew :liftocr:connectedDebugAndroidTest
+
+      - name: Upload instrumented test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: liftocr-androidTest-report
+          path: liftocr/build/reports/androidTests
           if-no-files-found: ignore
           retention-days: 7
