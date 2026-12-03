@@ -10,11 +10,10 @@ object WarmupRamp {
 
     data class Step(val weight: Double, val reps: Int)
 
-    /** The percentage steps after the bar: fraction of the working weight, and reps. */
-    val RAMP = listOf(0.4 to 5, 0.6 to 3, 0.8 to 2)
+    /** The steps after the bar: tenths of the working weight, and reps (40% x 5, 60% x 3, 80% x 2). */
+    private val RAMP = listOf(4 to 5, 6 to 3, 8 to 2)
 
-    /** The bar's reps, when the lift has a bar. */
-    const val BAR_REPS = 10
+    private const val BAR_REPS = 10
 
     /**
      * The ramp to [working]. [barWeight] is the bar's weight for a bar lift, null otherwise;
@@ -33,7 +32,8 @@ object WarmupRamp {
             steps += Step(weight, reps)
         }
         if (barWeight != null) keep(barWeight, BAR_REPS)
-        for ((fraction, reps) in RAMP) keep(roundDown(working * fraction), reps)
+        // working x tenths / 10, in that order, as every build computes it: 0.4 is not exact.
+        for ((tenths, reps) in RAMP) keep(roundDown(working * tenths / 10), reps)
         return steps
     }
 

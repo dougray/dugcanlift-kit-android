@@ -29,7 +29,7 @@ object StarterSplitPicker {
             val exercises = routine.optJSONArray("exercises") ?: continue
             for (j in 0 until exercises.length()) {
                 val equipment = exercises.optJSONObject(j)?.optString("equipment", "") ?: continue
-                val need = IngredientParser.trimmedOfWhitespace(equipment).lowercase()
+                val need = equipment.lowercase()
                 if (need.isNotEmpty()) needsByFolder.getOrPut(folder) { LinkedHashSet() } += need
             }
         }
@@ -49,7 +49,7 @@ object StarterSplitPicker {
 
     /** The splits whose range holds [days] and that need nothing in [notOwned], in file order. */
     fun fitting(splits: List<Split>, days: Int, notOwned: Set<String>): List<Split> {
-        val missing = notOwned.mapTo(HashSet()) { IngredientParser.trimmedOfWhitespace(it).lowercase() }
+        val missing = notOwned.mapTo(HashSet()) { it.lowercase() }
         return splits.filter { days in it.days && it.needs.none { need -> need in missing } }
     }
 }

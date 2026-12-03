@@ -218,7 +218,11 @@ Spec: LIFT superproject
 `docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`.
 Number text is trimmed (at most two decimals); volume is whole and grouped
 with "," in every locale. Each is checked against its dugcanlift-kit fixture,
-copied byte for byte with its `.sha256`.
+copied byte for byte with its `.sha256` to
+`liftcore/src/test/resources/fixtures/`: `warmup-cases`, `deload-cases`,
+`personal-bests-cases`, `effort-cases`, `split-picks-cases` (over the kit's
+`splits.json`, copied the same way) and `tape-sites`. Never edit them here, or
+regenerate them from this code.
 
 - **`WarmupRamp`** — the bar for 10, then 40% x 5, 60% x 3, 80% x 2, each
   through the app's own "heaviest load at or under" (plates, dumbbells owned,
@@ -227,12 +231,14 @@ copied byte for byte with its `.sha256`.
 - **`DeloadRule`** — a lighter week: suggested when at least two eligible
   lifts (4+ sessions, one in the 14 days ending today) have not beaten their
   best in 3 sessions and are at least half the eligible ones, not while
-  snoozed, and not within 28 days of the last one. `weight` is
+  snoozed, and only when today is at least 28 days after the last one ended. `weight` is
   `floor(top x 0.9 / step) x step`, `sets` half the straight sets rounded up,
   and `line` the next-weight line during one.
 - **`PersonalBests`** — heaviest, most reps at a weight already lifted, and
-  most volume, each against every earlier day; weights compared at 0.25; a
-  first session and a tie say nothing. Never stored.
+  most volume, each against every earlier day; warm-ups
+  (`LoggedSet.isWarmup`) and sets under 1 rep are not read; weights compared
+  at 0.25, volume as a whole number; a first session and a tie say nothing.
+  Never stored.
 - **`Effort`** / **`EffortScale`** — RPE or RIR (10 - RPE) text, labels and
   the RPE to store for a typed value. Storage stays RPE.
 - **`StarterSplitPicker`** — the strength splits in `splits.json` (its
