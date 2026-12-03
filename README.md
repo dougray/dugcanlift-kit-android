@@ -190,6 +190,66 @@ holding domain logic shared between the two apps:
   Checked against the kit's `ocr/preparation.json` and hand-worked
   `preparation-cases.json`, copied to `fixtures/ocr/` with `ocr-files.sha256`.
 
+- **`FillWeek`** (`FillWeek.kt`, 1.15.0) — Cook's "Fill my week": a plain,
+  greedy, one-pass search over the person's own recipes toward a day's goal,
+  the twin of the iOS kit's `FillWeek` and `cook/web/fill-week.js`.
+  `suggest(Request)` takes today, the plan's days, the chosen slots, the goal
+  (`PlanDayTotals.Figures`), the selected tag chip, the library and the week's
+  planned meals, and returns the picks (day, slot, recipe id, servings 0.5, 1,
+  1.5 or 2) and the counts; `summary(Result)` is the review's opening lines;
+  `mealTags` reads the meal-word tags that steer a slot. A recipe without
+  macros (or the all-zero shape) is counted, never picked. Once a day, twice a
+  week, planned meals included; days before today skipped; ties broken by
+  uses, servings nearer 1, fewer servings, name, then id, both lowercased in
+  code-point order. Nothing here says "best" or grades a day.
+- **`CopyName`** (`CopyName.kt`, 1.15.0) — a duplicate's name: "Chili copy",
+  "Chili copy 2", the Finder's rule, compared trimmed and ignoring case; a
+  trailing " copy" or " copy N" is dropped first, so a copy of a copy is never
+  "copy copy"; a blank name is "Untitled".
+
+  Both are checked against dugcanlift-kit's `data/fill-week-cases.json` and
+  `copy-name-cases.json`, copied byte for byte with their `.sha256`; never
+  edit either here. Spec: LIFT superproject
+  `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`.
+
+### Train (1.15.0)
+
+Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`.
+Number text is trimmed (at most two decimals); volume is whole and grouped
+with "," in every locale. Each is checked against its dugcanlift-kit fixture,
+copied byte for byte with its `.sha256` to
+`liftcore/src/test/resources/fixtures/`: `warmup-cases`, `deload-cases`,
+`personal-bests-cases`, `effort-cases`, `split-picks-cases` (over the kit's
+`splits.json`, copied the same way) and `tape-sites`. Never edit them here, or
+regenerate them from this code.
+
+- **`WarmupRamp`** — the bar for 10, then 40% x 5, 60% x 3, 80% x 2, each
+  through the app's own "heaviest load at or under" (plates, dumbbells owned,
+  or whole steps); a step is kept only above 0, above the last kept, and below
+  the working weight. `line` is "Warmups for 225 lb: 45 x 10 · 95 x 5 · ...".
+- **`DeloadRule`** — a lighter week: suggested when at least two eligible
+  lifts (4+ sessions, one in the 14 days ending today) have not beaten their
+  best in 3 sessions and are at least half the eligible ones, not while
+  snoozed, and only when today is at least 28 days after the last one ended. `weight` is
+  `floor(top x 0.9 / step) x step`, `sets` half the straight sets rounded up,
+  and `line` the next-weight line during one.
+- **`PersonalBests`** — heaviest, most reps at a weight already lifted, and
+  most volume, each against every earlier day; warm-ups
+  (`LoggedSet.isWarmup`) and sets under 1 rep are not read; weights compared
+  at 0.25, volume as a whole number; a first session and a tie say nothing.
+  Never stored.
+- **`Effort`** / **`EffortScale`** — RPE or RIR (10 - RPE) text, labels and
+  the RPE to store for a typed value. Storage stays RPE.
+- **`StarterSplitPicker`** — the strength splits in `splits.json` (its
+  `splits` list), needs derived from the exercises' equipment, and the ones
+  that fit a day count and what a gym lacks.
+- **`TapeSite`** — the 13 tape sites with their wire codes and backup names;
+  inches, always, rounded to 0.01. `ShareDay.tape` is a day's `tm` in
+  `ShareLink.kt`: written in site order, read leniently (not an object, an
+  unknown code or a value that is not a finite number above 0 is dropped,
+  never the day), and a day holding only `tm` is still a day.
+
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
