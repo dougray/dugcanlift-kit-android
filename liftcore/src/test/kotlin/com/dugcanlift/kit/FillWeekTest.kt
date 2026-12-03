@@ -29,9 +29,12 @@ class FillWeekTest {
     @Test
     fun `no goal picks nothing`() {
         val r = listOf(Recipe("a", "A", f(500.0)))
-        assertEquals(Result(), FillWeek.suggest(request(r, goal = null)))
-        assertEquals(Result(), FillWeek.suggest(request(r, goal = f(0.0, 150.0))))
-        assertEquals(Result(), FillWeek.suggest(request(r, goal = f(Double.NaN, 150.0))))
+        // Nothing picked, but the slot is still asked, so the summary is the plain line.
+        val asked = Result(slotsAsked = 1)
+        assertEquals(asked, FillWeek.suggest(request(r, goal = null)))
+        assertEquals(asked, FillWeek.suggest(request(r, goal = f(0.0, 150.0))))
+        assertEquals(asked, FillWeek.suggest(request(r, goal = f(Double.NaN, 150.0))))
+        assertEquals(listOf("Nothing to suggest."), FillWeek.summary(asked))
     }
 
     @Test

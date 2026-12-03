@@ -18,13 +18,13 @@ object CopyName {
     /**
      * The first of "base copy", "base copy 2", "base copy 3", ... that no name in [existing] equals,
      * both trimmed and lowercased. The base is [name] trimmed (the parser's whitespace set; blank
-     * reads [UNTITLED]) with a trailing " copy" or " copy N" dropped, so a copy of "Chili copy" is
+     * reads [UNTITLED]) with a trailing " copy" or " copy N" dropped and trimmed again, so a copy of "Chili copy" is
      * "Chili copy 2", never "Chili copy copy". [existing] is every name of the same kind: every
      * recipe for a recipe, every routine (all folders) for a routine.
      */
     fun next(name: String, existing: List<String>): String {
         val trimmed = IngredientParser.trimmedOfWhitespace(name).ifEmpty { UNTITLED }
-        val base = copySuffix.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed
+        val base = copySuffix.matchEntire(trimmed)?.groupValues?.get(1)?.let(IngredientParser::trimmedOfWhitespace) ?: trimmed
         val taken = existing.mapTo(HashSet()) { key(it) }
         var n = 1
         while (true) {

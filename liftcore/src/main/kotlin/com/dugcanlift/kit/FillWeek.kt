@@ -72,9 +72,9 @@ object FillWeek {
         RecipeTags.normalize(tags).map { it.lowercase() }.filterTo(LinkedHashSet()) { it in MEAL_WORDS }
 
     fun suggest(request: Request): Result {
-        val goal = request.goal
-        // Rule 1: no goal, nothing picked.
-        if (goal == null || finite(goal.calories) <= 0.0) return Result()
+        // Rule 1: no goal, nothing picked. The days, the slots asked and the recipes without
+        // macros are still counted, so the summary says what there was to fill.
+        val goal = request.goal?.takeIf { finite(it.calories) > 0.0 }
 
         // Rule 2: the pool.
         val passing = request.recipes.filter { RecipeTags.matches(it.tags, request.chip) }
@@ -93,7 +93,7 @@ object FillWeek {
         for (p in request.planned) if (p.day in dayKeys) uses[p.recipeId] = (uses[p.recipeId] ?: 0) + 1
 
         val chosen = MEAL_WORDS.filter { it in request.slots }
-        val goalFigures = figuresOf(goal)
+        val goalFigures = goal?.let(::figuresOf)
         val picks = ArrayList<Pick>()
         var slotsAsked = 0
         var leftNoRecipe = 0
@@ -110,6 +110,7 @@ object FillWeek {
             // Rule 5: the day's empty slots.
             val empty = chosen.filter { slot -> plannedToday.none { it.slot == slot } }
             slotsAsked += empty.size
+            if (goalFigures == null) continue
 
             // Rule 6: the running total, in slot order then input order.
             val running = DoubleArray(4)
