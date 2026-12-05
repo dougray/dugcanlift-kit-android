@@ -73,6 +73,6 @@ class MapsResourcesTest {
         assertEquals("¿Eliminar Home?", words.deleteTitle(area))
         assertEquals("Calles alrededor de 39.74, -104.99", words.nameAround(39.7392 to -104.9903))
         assertEquals("1 byte", words.fileSize(1))
-        assertEquals("Unos 24,8 MB", words.sizeText(24_800_000))
+        assertEquals("Aproximadamente 24,8 MB", words.sizeText(24_800_000))
     }
 }

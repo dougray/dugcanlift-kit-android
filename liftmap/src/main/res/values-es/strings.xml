@@ -8,7 +8,7 @@
 -->
 <resources>
     <string name="liftmap_title">Mapas</string>
-    <string name="liftmap_footer">Las calles se dibujan a partir de las áreas que descargas. No se envía nada mientras ves un mapa.</string>
+    <string name="liftmap_footer">Las calles se dibujan a partir de las áreas que descargas. No se envía nada mientras miras un mapa.</string>
     <string name="liftmap_none">No hay calles descargadas.</string>
     <string name="liftmap_not_finished">Sin terminar</string>
     <string name="liftmap_around_here">Descargar las calles de esta zona</string>
@@ -17,7 +17,7 @@
     <string name="liftmap_route_area_name">Calles de esta ruta</string>
     <string name="liftmap_update">Actualizar</string>
     <string name="liftmap_delete">Eliminar</string>
-    <string name="liftmap_try_again">Intentar de nuevo</string>
+    <string name="liftmap_try_again">Intentar otra vez</string>
     <string name="liftmap_cancel">Cancelar</string>
     <string name="liftmap_delete_message">Puedes volver a descargarla más tarde.</string>
     <string name="liftmap_delete_title">¿Eliminar %1$s?</string>
@@ -26,11 +26,11 @@
     <string name="liftmap_download">Descargar</string>
     <string name="liftmap_streets_within">Calles en un radio de</string>
     <string name="liftmap_downloading">Descargando calles</string>
-    <string name="liftmap_source">Datos de OpenStreetMap desde OpenFreeMap</string>
+    <string name="liftmap_source">Datos de OpenStreetMap de OpenFreeMap</string>
     <string name="liftmap_server_learns">OpenFreeMap se entera de qué área pediste, una sola vez.</string>
-    <string name="liftmap_failure">No se pudo terminar. Intenta de nuevo para seguir donde se detuvo.</string>
+    <string name="liftmap_failure">No se pudo terminar. Vuelve a intentarlo para seguir donde se detuvo.</string>
 
-    <string name="liftmap_size_about">Unos %1$s</string>
+    <string name="liftmap_size_about">Aproximadamente %1$s</string>
     <string name="liftmap_size_zero">Cero KB</string>
     <plurals name="liftmap_size_bytes">
         <item quantity="one">%d byte</item>
