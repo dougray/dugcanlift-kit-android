@@ -103,6 +103,152 @@ holding domain logic shared between the two apps:
   `liftcore/src/test/resources/fixtures/`; never edit either here, or
   regenerate them from this parser.
 - **`Format`** — `Double.trimZeros()`, the one shared numeric-display rule.
+- **`DoughFormula`** / **`DoughStyles`** (`Dough.kt`, 1.12.0) — the Dough
+  tool's baker's-percentage maths, style table, yeast types, fermentations,
+  and every string it shows, shares or saves. Flour is
+  `T / (1 + sum of the other percents / 100)` with `T` = pieces x piece
+  grams, so `T` stays fixed when the yeast changes; yeast is
+  `(style yeast x type factor) x fermentation factor`, in that order.
+  Rounding is half-up on the shortest decimal string
+  (`BigDecimal.valueOf(v).setScale(n, HALF_UP)`), once, last; shown digits
+  group with "," in every locale; saved recipe lines are grams with no
+  grouping, and a row that rounds to 0 is left out. A blank, NaN or negative
+  percent reads as 0.
+- **`RecipeText`** / **`ShoppingListText`** (`CookText.kt`, 1.12.0) — a
+  recipe's and a shopping list's Share/Print text. Aisles are given to
+  `ShoppingListText`, never matched; there is no `Recipe` overload and no
+  list aggregator, which each Android app keeps for itself.
+  **`ShoppingAmountFormat`** is the list's amount formatter (two decimals
+  half-up, a count bare, units sorted, " + " between), ported from LIFT
+  Android's `cookDisplay`. All three are checked against dugcanlift-kit's
+  `data/dough-cases.json`, `recipe-text-cases.json` and
+  `shopping-text-cases.json`, copied byte for byte with their `.sha256` to
+  `liftcore/src/test/resources/fixtures/`; never edit them here, or
+  regenerate them from this code.
+- **`PlanDayTotals`** (`PlanDayTotals.kt`, 1.13.0) — a planned day's
+  calories, protein, carbs and fat for Cook → Plan:
+  `lines(meals: List<Figures?>, goal: Figures?)` gives "1640 of 1748 kcal ·
+  from 3 of 4 meals" and "Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55
+  of 49 g", or nothing when no meal has nutrition. A meal with no nutrition,
+  or the all-zero "macros not set" shape (`hasNutrition`; fiber does not
+  count), is left out of the sums, never counted as zero; a missing goal or
+  one with 0 calories reads totals only. Each number is rounded once, last,
+  half-up on the shortest decimal string (`DecimalText`, as Dough), with no
+  grouping. `Figures(nutrition, scale)` builds a meal's figures from a
+  `RecipeNutrition` times its servings. Checked against dugcanlift-kit's
+  `data/plan-day-totals-cases.json`, copied byte for byte with its `.sha256`
+  to `liftcore/src/test/resources/fixtures/`; never edit either here, or
+  regenerate them from this code. Spec: LIFT superproject
+  `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`.
+
+  **1.12.1:** unparsed text equal to the line's name (trimmed, any case) is
+  not printed again, so a line that never parsed reads "[ ] salt to taste",
+  not "[ ] salt to taste, salt to taste" (fixture case
+  `unparsed-line-reads-once`); and `ShoppingAmountFormat.label` prints an
+  empty unit bare, as a count, matching LiftKit 1.19.1, whose SwiftData
+  store reads the count sentinel back as "".
+
+- **`ShoppingAisle`** (`ShoppingAisle.kt`, 1.14.0) — the shopping list's
+  aisle, the twin of the iOS kit's `ShoppingAisle` and `cook/web/aisles.js`:
+  ten aisles in display order with their ids and headings; `of(name, unit)`
+  (a can/jar/tin unit is Canned & jarred first; then NFC, lowercase, words,
+  the longest table phrase, ties to the latest start, plural s/es dropped; no
+  match is Other); `forKey(key, ingredients)` for a derived line;
+  `addedItem` / `ofAddedText` for an added line (the parser, then the
+  "Name, amounts" shape); `grouped`. `TABLE` is `aisles.js`'s table entry for
+  entry. Checked against dugcanlift-kit's `data/aisles-cases.json`, copied
+  byte for byte with its `.sha256`; never edit either here.
+- **`CookMode`** (`CookMode.kt`, 1.14.0) — Cook mode's paging and scaling,
+  the twin of the iOS kit's `CookMode` and `cook/web/cook-mode.js`. A value:
+  `next()`, `back()`, `goTo(i)` and `stepServings(delta)` return the new
+  state. Blank steps dropped; Next stops at the last step (no wrap); servings
+  start at the recipe's own, 0, negative, missing or below 0.001 (the iOS
+  kit's blank-servings sentinel) reading as 1, and step by
+  1 with a floor of 1; `ingredientLines` is each `RecipeIngredient`'s
+  `displayText` with its quantity times `factor`, an unparsed line its raw
+  text. Numbers in step text never scale. `IngredientLine` is a typealias of
+  `RecipeIngredient`.
+- **`RecipeTags`** (`RecipeTags.kt`, 1.14.0) — the tag rule every Cook build
+  shares: trimmed, blank dropped, first-typed case kept, one tag per spelling
+  ignoring case (locale-free `lowercase()`), order as entered; `lenient` reads
+  a backup's `tags` (not an array is none, non-strings dropped); `union` is a
+  restore (local first, nothing removed); `chips` is most-used first, ties and
+  spellings by code point; `selection(after:)` falls back to All (null) when a
+  chip vanishes; `suggestions` for the editor. The rule never cuts; the
+  editor stops at `EDITOR_MAX_LENGTH` (40). Storage is each app's own.
+
+- **`PhotoRecipeText`** / **`PhotoPreparation`** (1.14.0) — photo import's
+  shared rules. `PhotoRecipeText.join` turns pictures (blocks of lines) into
+  the caption box's text: lines trimmed, empties dropped, blocks and pictures a
+  blank line apart, at most `MAX_PICTURES` (4); `joinStrips` keeps a line seen
+  twice across a strip seam once; `wordAccuracy` is the 0.90 quality bar.
+  `PhotoPreparation` is the written recipe Android and the web share
+  (dugcanlift-kit `ocr/PREPARATION.md`, numbers in `ocr/preparation.json`):
+  Rec. 601 gray, invert below a mean of 127.5, short side at least 1200 px and
+  long side at most 3000 px (the cap wins), a picture taller than 2.5 : 1 read
+  in 3000 px strips overlapping 100 px, then a 1st-99th percentile stretch.
+  Checked against the kit's `ocr/preparation.json` and hand-worked
+  `preparation-cases.json`, copied to `fixtures/ocr/` with `ocr-files.sha256`.
+
+- **`FillWeek`** (`FillWeek.kt`, 1.15.0) — Cook's "Fill my week": a plain,
+  greedy, one-pass search over the person's own recipes toward a day's goal,
+  the twin of the iOS kit's `FillWeek` and `cook/web/fill-week.js`.
+  `suggest(Request)` takes today, the plan's days, the chosen slots, the goal
+  (`PlanDayTotals.Figures`), the selected tag chip, the library and the week's
+  planned meals, and returns the picks (day, slot, recipe id, servings 0.5, 1,
+  1.5 or 2) and the counts; `summary(Result)` is the review's opening lines;
+  `mealTags` reads the meal-word tags that steer a slot. A recipe without
+  macros (or the all-zero shape) is counted, never picked. Once a day, twice a
+  week, planned meals included; days before today skipped; ties broken by
+  uses, servings nearer 1, fewer servings, name, then id, both lowercased in
+  code-point order. Nothing here says "best" or grades a day.
+- **`CopyName`** (`CopyName.kt`, 1.15.0) — a duplicate's name: "Chili copy",
+  "Chili copy 2", the Finder's rule, compared trimmed and ignoring case; a
+  trailing " copy" or " copy N" is dropped first, so a copy of a copy is never
+  "copy copy"; a blank name is "Untitled".
+
+  Both are checked against dugcanlift-kit's `data/fill-week-cases.json` and
+  `copy-name-cases.json`, copied byte for byte with their `.sha256`; never
+  edit either here. Spec: LIFT superproject
+  `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`.
+
+### Train (1.15.0)
+
+Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`.
+Number text is trimmed (at most two decimals); volume is whole and grouped
+with "," in every locale. Each is checked against its dugcanlift-kit fixture,
+copied byte for byte with its `.sha256` to
+`liftcore/src/test/resources/fixtures/`: `warmup-cases`, `deload-cases`,
+`personal-bests-cases`, `effort-cases`, `split-picks-cases` (over the kit's
+`splits.json`, copied the same way) and `tape-sites`. Never edit them here, or
+regenerate them from this code.
+
+- **`WarmupRamp`** — the bar for 10, then 40% x 5, 60% x 3, 80% x 2, each
+  through the app's own "heaviest load at or under" (plates, dumbbells owned,
+  or whole steps); a step is kept only above 0, above the last kept, and below
+  the working weight. `line` is "Warmups for 225 lb: 45 x 10 · 95 x 5 · ...".
+- **`DeloadRule`** — a lighter week: suggested when at least two eligible
+  lifts (4+ sessions, one in the 14 days ending today) have not beaten their
+  best in 3 sessions and are at least half the eligible ones, not while
+  snoozed, and only when today is at least 28 days after the last one ended. `weight` is
+  `floor(top x 0.9 / step) x step`, `sets` half the straight sets rounded up,
+  and `line` the next-weight line during one.
+- **`PersonalBests`** — heaviest, most reps at a weight already lifted, and
+  most volume, each against every earlier day; warm-ups
+  (`LoggedSet.isWarmup`) and sets under 1 rep are not read; weights compared
+  at 0.25, volume as a whole number; a first session and a tie say nothing.
+  Never stored.
+- **`Effort`** / **`EffortScale`** — RPE or RIR (10 - RPE) text, labels and
+  the RPE to store for a typed value. Storage stays RPE.
+- **`StarterSplitPicker`** — the strength splits in `splits.json` (its
+  `splits` list), needs derived from the exercises' equipment, and the ones
+  that fit a day count and what a gym lacks.
+- **`TapeSite`** — the 13 tape sites with their wire codes and backup names;
+  inches, always, rounded to 0.01. `ShareDay.tape` is a day's `tm` in
+  `ShareLink.kt`: written in site order, read leniently (not an object, an
+  unknown code or a value that is not a finite number above 0 is dropped,
+  never the day), and a day holding only `tm` is still a day.
 
 Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
@@ -178,6 +324,28 @@ build if network code or an `http` literal appears outside `MapDownload.kt`,
 OkHttp outside `MapNetworkGuard.kt`, or a style is loaded from anything but a
 `Style.Builder` of local JSON.
 
+## What's in `liftocr` (1.14.0)
+
+`liftocr` is an **Android library**: "Import from a photo" on Android. Apps
+only, and it adds about 7.5 MB (arm64-v8a) / 5.5 MB (armeabi-v7a) of native
+code plus 2 MB of language data to an APK (`liftocr/VENDOR.md`).
+
+- **`TesseractRecipeReader`** -- `text(uris)` decodes up to four Photo Picker
+  pictures, prepares each with `PhotoPreparation`, reads it with Tesseract
+  (Tesseract4Android 4.9.0, LSTM only, `PSM_AUTO`, `eng` from `tessdata_fast`
+  bundled here) strip by strip, and joins with `PhotoRecipeText`. Nothing is
+  stored or sent; the language data is copied once to
+  `noBackupFilesDir/liftocr/tessdata/` and checked by size and hash. `close()`
+  frees Tesseract.
+- **`PhotoDecoding`** -- upright decoding: `ImageDecoder` on API 28+, EXIF
+  rotation by hand on 26-27, sampled so neither side exceeds 6000 px.
+
+No permission and no network code (`NoNetworkTest`). It depends on `liftcore`
+at compile time only, as `liftmap` does, so an app links `liftcore` itself.
+`ReadingQualityTest` runs on an emulator in CI: the kit's three synthetic
+pictures at 0.90 word accuracy, a rotated photo, a tall screenshot in strips.
+Tesseract4Android is on JitPack, not Maven Central; see `liftocr/VENDOR.md`.
+
 ## Coordinates
 
 Through 1.10.0 this repo published one module, and consumers depended on it as
@@ -196,6 +364,7 @@ JitPack serves a multi-module build per module, as far as is known in the form
 ```kotlin
 implementation("com.github.dougray.dugcanlift-kit-android:liftcore:<tag>")
 implementation("com.github.dougray.dugcanlift-kit-android:liftmap:<tag>")
+implementation("com.github.dougray.dugcanlift-kit-android:liftocr:<tag>")   // 1.14.0+
 ```
 
 Confirm the exact coordinates at tag time with a throwaway tag (build it on
