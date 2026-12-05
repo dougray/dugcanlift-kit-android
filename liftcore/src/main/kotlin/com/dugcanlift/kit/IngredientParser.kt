@@ -76,6 +76,20 @@ object IngredientParser {
         else -> false
     }
 
+    /**
+     * [raw] with every character in the listed set trimmed from both ends, the middle untouched:
+     * JavaScript's `trim()`, and the iOS kit's `trimmedOfWhitespace`. Cook mode's blank steps and
+     * recipe tags use it, so they trim alike in every build ([String.trim] would also strip
+     * U+001C-U+001F and keep U+FEFF).
+     */
+    fun trimmedOfWhitespace(raw: String): String {
+        var start = 0
+        var end = raw.length
+        while (start < end && isListedWhitespace(raw[start])) start++
+        while (end > start && isListedWhitespace(raw[end - 1])) end--
+        return raw.substring(start, end)
+    }
+
     /** The line with every character in the listed set replaced by U+0020. */
     internal fun normalizeWhitespace(raw: String): String =
         buildString(raw.length) { raw.forEach { append(if (isListedWhitespace(it)) ' ' else it) } }

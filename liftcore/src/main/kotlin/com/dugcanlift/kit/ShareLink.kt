@@ -27,7 +27,9 @@ data class ShareOutdoorBest(val type: Int, val count: Int, val farthestMeters: L
 /** `lr`: the four numbers are the whole activity; the polyline is trimmed and thinned (see [OutdoorShare.lastRoute]). */
 data class ShareLastRoute(val type: Int, val startedAtEpochSec: Long, val durationSec: Long, val distanceMeters: Long, val climbMeters: Long, val polyline: String)
 data class ShareDay(val dayOffset: Int, val sessionName: String?, val focus: String?, val bodyweightLb: Double?, val steps: Long?, val exercises: List<ShareExercise>, val foodTotals: List<Double>?, val food: List<ShareFood>?, val outdoor: List<ShareOutdoor>? = null,
-    val nutrientTotals: ShareNutrientTotals? = null)
+    val nutrientTotals: ShareNutrientTotals? = null,
+    /** A day's `tm`: tape measurements in inches, by site. Null or empty is not measured. */
+    val tape: Map<TapeSite, Double>? = null)
 data class SharePayload(val client: ShareClient, val goal: ShareGoal?, val startDay: String, val endDay: String, val exportedAtEpochSeconds: Long, val days: List<ShareDay>,
     val outdoorBests: List<ShareOutdoorBest>? = null, val lastRoute: ShareLastRoute? = null)
 sealed class ShareDecodeResult { data class Success(val payload: SharePayload) : ShareDecodeResult(); object UnsupportedVersion : ShareDecodeResult(); object MalformedPayload : ShareDecodeResult() }
@@ -77,6 +79,11 @@ object ShareLinkCodec {
             d.outdoor?.let { list -> if (list.isNotEmpty()) { any = true; val o = JSONArray()
                 list.forEach { a -> o.put(JSONArray().put(a.type).put(a.durationSec).put(a.distanceMeters).put(a.climbMeters)) }
                 day.put("o", o) } }
+            // A day holding only tape measurements is still a day. Sites in TapeSite order; a value
+            // that is not a finite number above 0 is not a reading and is not written.
+            d.tape?.let { tape -> val tm = JSONObject()
+                TapeSite.entries.forEach { site -> tape[site]?.takeIf { it.isFinite() && it > 0 }?.let { tm.put(site.wireCode, it) } }
+                if (tm.length() > 0) { any = true; day.put("tm", tm) } }
             d.steps?.let { any = true; day.put("st", it) }; d.bodyweightLb?.let { any = true; day.put("bw", it) }
             if (any) { day.put("k", d.dayOffset); days.put(day) }
         }
@@ -151,7 +158,26 @@ object ShareLinkCodec {
         val ft = d.optJSONArray("ft")?.takeIf { it.length() == 5 }?.let { a -> List(5) { a.optDouble(it) } }
         val o = d.optJSONArray("o")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONArray(it)?.let(::parseOutdoor) } }?.takeIf { it.isNotEmpty() }
         val fx = d.optJSONArray("fx")?.let(::parseNutrientTotals)
-        return ShareDay(d.optInt("k", 0), d.optStringOrNull("n"), d.optStringOrNull("fo"), d.optDoubleOrNull("bw"), d.optLongOrNull("st"), exercises, ft, food, o, fx)
+        return ShareDay(d.optInt("k", 0), d.optStringOrNull("n"), d.optStringOrNull("fo"), d.optDoubleOrNull("bw"), d.optLongOrNull("st"), exercises, ft, food, o, fx,
+            parseTape(d.opt("tm")))
+    }
+
+    /**
+     * A day's `tm`, read leniently: not an object is none; a code this build does not know, or a
+     * value that is not a finite number above 0, is dropped; the rest of the day is kept. Empty
+     * after that is none.
+     */
+    internal fun parseTape(raw: Any?): Map<TapeSite, Double>? {
+        val tm = raw as? JSONObject ?: return null
+        val out = LinkedHashMap<TapeSite, Double>()
+        TapeSite.entries.forEach { site ->
+            val v = tm.opt(site.wireCode)
+            if (v is Number) {
+                val d = v.toDouble()
+                if (d.isFinite() && d > 0) out[site] = d
+            }
+        }
+        return out.takeIf { it.isNotEmpty() }
     }
 
     // Outdoor parts arrived without a version bump, so a malformed one is dropped on its own -- never the whole payload.

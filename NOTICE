@@ -53,3 +53,13 @@ the person downloads.
     androidx.sqlite, Jetpack Compose, AndroidX Lifecycle. Apache-2.0.
     OkHttp (com.squareup.okhttp3:okhttp). Apache-2.0.
     kotlinx.coroutines. Apache-2.0.
+
+LiftKit for Android's photo reader (the liftocr module) reads pictures on the
+device and sends nothing anywhere.
+
+  Tesseract4Android (cz.adaptech.tesseract4android:tesseract4android 4.9.0)
+    Apache-2.0. Bundles Tesseract (Apache-2.0), Leptonica (BSD-2-Clause),
+    libjpeg-turbo (IJG / BSD-3-Clause / zlib) and libpng (libpng license).
+
+  liftocr/src/main/assets/tessdata/eng.traineddata
+    tessdata_fast 4.1.0 (github.com/tesseract-ocr/tessdata_fast). Apache-2.0.
