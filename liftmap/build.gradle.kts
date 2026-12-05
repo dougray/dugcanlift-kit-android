@@ -20,6 +20,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // Every string here is named liftmap_*, so an app's own never collide with them.
+    resourcePrefix = "liftmap_"
+    // MapsResourcesTest resolves the string table under Robolectric.
+    testOptions { unitTests.isIncludeAndroidResources = true }
     publishing {
         singleVariant("release") { withSourcesJar() }
     }
@@ -48,6 +52,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.json)
+    testImplementation(libs.robolectric)
 }
 
 // Unit tests run on the build machine's JVM, so they take SQLite's bundled
@@ -60,10 +65,10 @@ configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configu
     }
 }
 
-// SharedMapFilesTest and NoNetworkTest read the assets and the sources off
-// disk, so a change to either must rerun them.
+// SharedMapFilesTest, NoNetworkTest and SpanishTableTest read the assets, the
+// sources and the string tables off disk, so a change to any must rerun them.
 tasks.withType<Test>().configureEach {
-    inputs.files(fileTree("src/main/assets"), fileTree("src/main/kotlin"))
+    inputs.files(fileTree("src/main/assets"), fileTree("src/main/kotlin"), fileTree("src/main/res"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
