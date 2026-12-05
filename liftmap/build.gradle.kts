@@ -10,7 +10,7 @@ version = providers.gradleProperty("KIT_VERSION").orNull ?: System.getenv("KIT_V
 android {
     namespace = "com.dugcanlift.liftmap"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
         minSdk = 26
