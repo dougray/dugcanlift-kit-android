@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permission. Pictures arrive as content URIs the system Photo Picker grants;
+     Tesseract reads them on the device and nothing is sent anywhere. -->
+<manifest />
