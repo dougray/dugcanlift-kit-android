@@ -280,7 +280,12 @@ words. It draws a run over streets the person downloaded, and nothing else.
   client that refuses every call.
 - **`RouteMap`**, **`MapsCard`**, **`StreetsSheet`** -- the route over the
   streets (or the app's own canvas, passed as `fallback`, when no area covers
-  it), the Maps settings card, and the download sheet.
+  it), the Maps settings card, and the download sheet. Their words are in
+  `liftmap`'s own string table (`res/values/strings.xml`, every name
+  `liftmap_*`), so they follow the app's language, a per-app language
+  included; `values-es` is a first pass not yet reviewed by LIFT's testers.
+  `MapsText` keeps the English as plain strings, and `MapsResourcesTest`
+  fails if the table and `MapsText` drift apart.
 
 **Writes pause maps, by handshake.** Every write to the store goes through
 a writer -- `MapDownload.download` / `resume`, the download sheet, and

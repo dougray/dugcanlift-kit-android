@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -143,13 +144,14 @@ fun RouteMap(
     }
 
     val background = Color(if (dark) DclPalette.SURFACE else DclPalette.SURFACE_LIGHT)
+    val label = stringResource(R.string.liftmap_route)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(aspectRatio)
             .clip(RoundedCornerShape(12.dp))
             .background(background)
-            .clearAndSetSemantics { contentDescription = "Route" },
+            .clearAndSetSemantics { contentDescription = label },
     ) {
         StreetMap(mapView, points, style, revision, dark, interactive, Modifier.matchParentSize())
         if (!interactive) {
