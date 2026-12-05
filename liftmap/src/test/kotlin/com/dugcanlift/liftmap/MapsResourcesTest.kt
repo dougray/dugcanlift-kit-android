@@ -15,7 +15,7 @@ import java.util.UUID
 /**
  * The screens read their words from the string table. In English the table
  * must say exactly what [MapsText] says, so moving the words there changed no
- * screen.
+ * screen; under `es` it says them in Spanish.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -63,5 +63,16 @@ class MapsResourcesTest {
         assertEquals(MapsText.nameAround(39.7392 to -104.9903), words.nameAround(39.7392 to -104.9903))
         assertEquals(MapsText.deleteTitle(area), words.deleteTitle(area))
         assertEquals(MapsText.detailLine(area, ZoneId.systemDefault(), us), words.detailLine(area))
+    }
+
+    @Test @Config(qualifiers = "es")
+    fun theMapsCardReadsSpanishUnderEs() {
+        assertEquals("Mapas", res.getString(R.string.liftmap_title))
+        assertEquals("Descargar las calles de esta ruta", res.getString(R.string.liftmap_for_route))
+        val words = MapsWords(res)
+        assertEquals("¿Eliminar Home?", words.deleteTitle(area))
+        assertEquals("Calles alrededor de 39.74, -104.99", words.nameAround(39.7392 to -104.9903))
+        assertEquals("1 byte", words.fileSize(1))
+        assertEquals("Unos 24,8 MB", words.sizeText(24_800_000))
     }
 }
