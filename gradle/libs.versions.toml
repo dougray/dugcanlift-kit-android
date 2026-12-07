@@ -4,7 +4,7 @@ json = "20260814"
 junit = "4.13.2"
 # :liftmap. AGP, Compose BOM and lifecycle match LIFT Android's own catalog.
 agp = "9.5.3"
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 lifecycleRuntimeCompose = "2.8.7"
 maplibre = "13.8.0"
 # MapLibre's own OkHttp; declared only so MapNetworkGuard can hand MapLibre a client.
