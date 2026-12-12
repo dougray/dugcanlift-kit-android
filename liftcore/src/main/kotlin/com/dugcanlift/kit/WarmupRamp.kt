@@ -38,9 +38,9 @@ object WarmupRamp {
     }
 
     /** "Warmups for 225 lb: 45 x 10 · 95 x 5 · 135 x 3 · 185 x 2", or null for an empty ramp. */
-    fun line(steps: List<Step>, working: Double, unit: String): String? {
+    fun line(steps: List<Step>, working: Double, unit: String, words: WarmupWords = WarmupWords()): String? {
         if (steps.isEmpty()) return null
         val list = steps.joinToString(" · ") { "${TrainText.number(it.weight)} x ${it.reps}" }
-        return "Warmups for ${TrainText.number(working)} $unit: $list"
+        return words.line("${TrainText.number(working)} $unit", list)
     }
 }

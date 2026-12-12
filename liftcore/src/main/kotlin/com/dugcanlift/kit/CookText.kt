@@ -22,6 +22,7 @@ import java.util.Locale
  * null or all four are zero (the "macros not set" shape). No trailing newline. Pinned by
  * dugcanlift-kit's `recipe-text-cases.json`; the iOS kit's `RecipeText` and the web ports give the
  * same text. There is no `Recipe` overload: each Android app passes its own recipe's fields.
+ * The fixture pins the English; another language comes in through [RecipeTextWords].
  */
 object RecipeText {
 
@@ -34,30 +35,33 @@ object RecipeText {
         servings: Double,
         ingredients: List<String>,
         steps: List<String>,
-        perServing: RecipeNutrition?
+        perServing: RecipeNutrition?,
+        words: RecipeTextWords = RecipeTextWords()
     ): String {
-        val out = mutableListOf(title, servingsLabel(servings))
+        val out = mutableListOf(title, servingsLabel(servings, words))
         if (ingredients.isNotEmpty()) {
             out += ""
-            out += "Ingredients"
+            out += words.ingredients
             ingredients.forEach { out += "- $it" }
         }
         if (steps.isNotEmpty()) {
             out += ""
-            out += "Steps"
+            out += words.steps
             steps.forEachIndexed { i, step -> out += "${i + 1}. $step" }
         }
         if (perServing != null && macrosSet(perServing)) {
             val n = { v: Double -> DecimalText.rounded(v, 0) }
             out += ""
-            out += "Per serving: ${n(perServing.calories)} kcal, ${n(perServing.proteinG)} g protein, " +
-                "${n(perServing.carbsG)} g carbs, ${n(perServing.fatG)} g fat"
+            out += words.perServing(
+                n(perServing.calories), n(perServing.proteinG), n(perServing.carbsG), n(perServing.fatG)
+            )
         }
         return out.joinToString("\n")
     }
 
     /** "1 serving", else "2.5 servings": iOS `CookFormat.servingsLabel`, through [trimZeros]. */
-    private fun servingsLabel(value: Double) = if (value == 1.0) "1 serving" else "${value.trimZeros()} servings"
+    private fun servingsLabel(value: Double, words: RecipeTextWords) =
+        if (value == 1.0) words.oneServing else words.servings(value.trimZeros())
 
     private fun macrosSet(m: RecipeNutrition) =
         m.calories != 0.0 || m.proteinG != 0.0 || m.carbsG != 0.0 || m.fatG != 0.0
@@ -102,8 +106,8 @@ object ShoppingListText {
     /** One aisle's lines. [aisle] is the heading when grouped, and unread when not. */
     data class Section(val aisle: String?, val lines: List<Line>)
 
-    fun text(sections: List<Section>, grouped: Boolean): String {
-        val out = mutableListOf("Shopping list")
+    fun text(sections: List<Section>, grouped: Boolean, words: ShoppingTextWords = ShoppingTextWords()): String {
+        val out = mutableListOf(words.title)
         val indent = if (grouped) "  " else ""
         for (section in sections) {
             if (section.lines.isEmpty()) continue
@@ -120,7 +124,7 @@ object ShoppingListText {
                 }.joinToString(" + ")
                 val box = if (line.checked) "[x]" else "[ ]"
                 out += "$indent$box ${line.name}" + (if (parts.isNotEmpty()) ", $parts" else "")
-                if (!line.note.isNullOrEmpty()) out += "$indent    note: ${line.note}"
+                if (!line.note.isNullOrEmpty()) out += "$indent    ${words.note(line.note)}"
             }
         }
         return out.joinToString("\n")

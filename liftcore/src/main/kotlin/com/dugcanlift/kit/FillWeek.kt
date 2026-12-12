@@ -168,33 +168,20 @@ object FillWeek {
     }
 
     /** The review's opening lines, each only when its count is above 0. */
-    fun summary(result: Result): List<String> {
+    fun summary(result: Result, words: FillWeekWords = FillWeekWords()): List<String> {
         val lines = ArrayList<String>()
         val picks = result.picks.size
         if (picks > 0) {
-            val days = result.picks.mapTo(HashSet()) { it.day }.size
-            lines += "Suggested $picks ${plural(picks, "meal", "meals")} for $days ${plural(days, "day", "days")}."
+            lines += words.suggested(picks, result.picks.mapTo(HashSet()) { it.day }.size)
         } else if (result.slotsAsked == 0) {
-            lines += "Nothing to suggest: every meal you picked is already planned."
+            lines += words.allPlanned
         } else {
-            lines += "Nothing to suggest."
+            lines += words.nothing
         }
-        result.leftNoRecipe.let {
-            if (it == 1) lines += "1 meal left empty: no recipe was left for it."
-            else if (it > 1) lines += "$it meals left empty: no recipe was left for them."
-        }
-        result.leftGoalReached.let {
-            if (it == 1) lines += "1 meal left empty: its day already reaches the calorie goal."
-            else if (it > 1) lines += "$it meals left empty: their days already reach the calorie goal."
-        }
-        result.recipesWithoutMacros.let {
-            if (it == 1) lines += "1 recipe has no macros, so it was not used."
-            else if (it > 1) lines += "$it recipes have no macros, so they were not used."
-        }
-        result.daysSkipped.let {
-            if (it == 1) lines += "1 day before today was skipped."
-            else if (it > 1) lines += "$it days before today were skipped."
-        }
+        result.leftNoRecipe.let { if (it > 0) lines += words.leftNoRecipe(it) }
+        result.leftGoalReached.let { if (it > 0) lines += words.leftGoalReached(it) }
+        result.recipesWithoutMacros.let { if (it > 0) lines += words.withoutMacros(it) }
+        result.daysSkipped.let { if (it > 0) lines += words.daysSkipped(it) }
         return lines
     }
 
@@ -219,6 +206,4 @@ object FillWeek {
         doubleArrayOf(finite(f.calories), finite(f.proteinG), finite(f.carbsG), finite(f.fatG))
 
     private fun finite(v: Double) = if (v.isFinite()) v else 0.0
-
-    private fun plural(n: Int, one: String, many: String) = if (n == 1) one else many
 }
