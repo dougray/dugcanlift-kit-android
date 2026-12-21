@@ -254,6 +254,14 @@ Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
 
+### Words (another language)
+
+`liftcore` writes English. Every function that puts words on screen (cook mode's step label,
+a shared recipe or shopping list, the Dough tool, fill my week, day totals, the lighter week,
+new bests, warm-ups) takes an optional `words` argument (`Words.kt`), which an app fills from its
+own `strings.xml`; the defaults are the English the shared fixtures pin. A saved dough's ingredient
+lines, `CopyName`'s "copy", unit symbols and every wire value stay English.
+
 ## What's in `liftmap` (1.11.0)
 
 `liftmap` is an **Android library** (AGP, Compose, MapLibre
