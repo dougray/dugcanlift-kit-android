@@ -194,7 +194,7 @@ object DoughFormula {
     fun ouncesFromGrams(grams: Double): Double = grams / GRAMS_PER_OUNCE
 
     /** Flour, water, salt, yeast, then olive oil and sugar only when above 0. Unrounded. */
-    fun rows(input: DoughInput): List<DoughRow> {
+    fun rows(input: DoughInput, words: DoughWords = DoughWords()): List<DoughRow> {
         val p = input.effectivePercents
         val hydration = readable(p.hydration)
         val salt = readable(p.salt)
@@ -206,12 +206,12 @@ object DoughFormula {
         fun row(name: String, ingredient: String, percent: Double, isYeast: Boolean = false) =
             DoughRow(name, ingredient, flour * percent / 100, percent, isYeast)
         return buildList {
-            add(DoughRow("Flour", "bread flour", flour, 100.0, false))
-            add(row("Water", "water", hydration))
-            add(row("Salt", "salt", salt))
-            add(row(input.yeastType.displayName, input.yeastType.ingredient, yeast, isYeast = true))
-            if (oil > 0) add(row("Olive oil", "olive oil", oil))
-            if (sugar > 0) add(row("Sugar", "sugar", sugar))
+            add(DoughRow(words.flour, "bread flour", flour, 100.0, false))
+            add(row(words.water, "water", hydration))
+            add(row(words.salt, "salt", salt))
+            add(row(words.yeastName(input.yeastType), input.yeastType.ingredient, yeast, isYeast = true))
+            if (oil > 0) add(row(words.oliveOil, "olive oil", oil))
+            if (sugar > 0) add(row(words.sugar, "sugar", sugar))
         }
     }
 
@@ -232,31 +232,36 @@ object DoughFormula {
         "${DecimalText.rounded(percent, if (isYeast) 2 else 1)}%"
 
     /** "6 pieces · 425 g each · 2,550 g of dough", "1 piece · …" for one, in the person's unit. */
-    fun summary(input: DoughInput, unit: DoughUnit): String {
-        val noun = if (input.pieces == 1) "piece" else "pieces"
-        return "${input.pieces} $noun · ${amountText(input.pieceGrams, unit, false)} each · " +
-            "${amountText(input.totalGrams, unit, false)} of dough"
-    }
+    fun summary(input: DoughInput, unit: DoughUnit, words: DoughWords = DoughWords()): String =
+        words.summary(
+            words.pieces(input.pieces),
+            amountText(input.pieceGrams, unit, false),
+            amountText(input.totalGrams, unit, false)
+        )
 
     /** "Neapolitan dough, 6 × 425 g", in the person's unit. */
-    fun recipeTitle(input: DoughInput, unit: DoughUnit): String =
-        "${input.style.name} dough, ${input.pieces} × ${amountText(input.pieceGrams, unit, false)}"
+    fun recipeTitle(input: DoughInput, unit: DoughUnit, words: DoughWords = DoughWords()): String =
+        words.recipeTitle(words.styleName(input.style), input.pieces, amountText(input.pieceGrams, unit, false))
 
     /**
      * The Share/Print text: the title, the summary, one "{Name} {amount} · {percent}" per row,
      * then the fermentation line. No trailing newline.
      */
-    fun text(input: DoughInput, unit: DoughUnit): String = buildList {
-        add(recipeTitle(input, unit))
-        add(summary(input, unit))
-        rows(input).forEach { add("${it.name} ${amountText(it.grams, unit, it.isYeast)} · ${percentText(it.percent, it.isYeast)}") }
-        add(input.fermentation.line)
+    fun text(input: DoughInput, unit: DoughUnit, words: DoughWords = DoughWords()): String = buildList {
+        add(recipeTitle(input, unit, words))
+        add(summary(input, unit, words))
+        rows(input, words).forEach {
+            add("${it.name} ${amountText(it.grams, unit, it.isYeast)} · ${percentText(it.percent, it.isYeast)}")
+        }
+        add(words.fermentationLine(input.fermentation))
     }.joinToString("\n")
 
     /**
      * The saved recipe's ingredient lines, always grams whatever the display unit, with no digit
      * grouping and no locale, so [IngredientParser] reads back the table's grams: "1545 g bread
-     * flour". A row that rounds to 0 is left out rather than saved as "0 g water".
+     * flour". A row that rounds to 0 is left out rather than saved as "0 g water". English in
+     * every language, so it takes no [DoughWords]: the parser reads these lines back, and the
+     * aisle table and the food search match their words.
      */
     fun recipeLines(input: DoughInput): List<String> = rows(input).mapNotNull { row ->
         val number = DecimalText.rounded(row.grams, if (row.isYeast) 1 else 0)
@@ -264,12 +269,12 @@ object DoughFormula {
     }
 
     /** Mix, knead, divide (or shape, for one piece), the fermentation's step, bake. */
-    fun steps(input: DoughInput): List<String> = listOf(
-        DoughSteps.MIX,
-        DoughSteps.KNEAD,
-        if (input.pieces == 1) DoughSteps.DIVIDE_ONE else DoughSteps.DIVIDE.replace("{n}", input.pieces.toString()),
-        input.fermentation.step,
-        DoughSteps.BAKE
+    fun steps(input: DoughInput, words: DoughWords = DoughWords()): List<String> = listOf(
+        words.mix,
+        words.knead,
+        if (input.pieces == 1) words.shapeOne else words.divide(input.pieces),
+        words.fermentationStep(input.fermentation),
+        words.bake
     )
 
     /** A blank (NaN), infinite or negative percent reads as 0. */

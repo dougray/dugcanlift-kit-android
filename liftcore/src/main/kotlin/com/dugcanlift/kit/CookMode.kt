@@ -52,7 +52,10 @@ data class CookMode private constructor(
     val currentStep: String? get() = steps.getOrNull(index)
 
     /** "Step 3 of 8"; empty when there are no steps. */
-    val stepLabel: String get() = if (hasSteps) "Step ${index + 1} of ${steps.size}" else ""
+    val stepLabel: String get() = stepLabel(CookModeWords())
+
+    /** [stepLabel] in the caller's [words]. */
+    fun stepLabel(words: CookModeWords): String = if (hasSteps) words.step(index + 1, steps.size) else ""
 
     /** servings ÷ recipe servings. */
     val factor: Double get() = servings / recipeServings

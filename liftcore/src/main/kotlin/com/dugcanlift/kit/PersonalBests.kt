@@ -22,9 +22,10 @@ object PersonalBests {
     data class Result(val title: String, val lines: List<String>)
 
     /** The lifts with at least one record, in the order given, each with its lines. */
-    fun results(lifts: List<Lift>, unit: String): List<Result> = lifts.mapNotNull { lift ->
-        lines(lift, unit).takeIf { it.isNotEmpty() }?.let { Result(lift.title, it) }
-    }
+    fun results(lifts: List<Lift>, unit: String, words: PersonalBestsWords = PersonalBestsWords()): List<Result> =
+        lifts.mapNotNull { lift ->
+            lines(lift, unit, words).takeIf { it.isNotEmpty() }?.let { Result(lift.title, it) }
+        }
 
     private class Set(val weight: Double, val reps: Int)
 
@@ -41,7 +42,7 @@ object PersonalBests {
         return Math.round(Math.abs(total)) * (if (total < 0) -1 else 1)
     }
 
-    private fun lines(lift: Lift, unit: String): List<String> {
+    private fun lines(lift: Lift, unit: String, words: PersonalBestsWords): List<String> {
         val today = read(lift.today)
         val earlierDays = lift.earlierDays.map(::read)
         if (today.isEmpty() || earlierDays.isEmpty()) return emptyList()
@@ -51,14 +52,14 @@ object PersonalBests {
         // Heaviest.
         val top = today.maxOf { it.weight }
         val earlierTop = earlier.maxOfOrNull { it.weight } ?: Double.NEGATIVE_INFINITY
-        if (earlierTop > 0 && top > earlierTop) out += "Heaviest: ${weight(top, unit)} (was ${weight(earlierTop, unit)})"
+        if (earlierTop > 0 && top > earlierTop) out += words.heaviest(weight(top, unit), weight(earlierTop, unit))
 
         // Most reps at a weight lifted today and before; the heaviest such weight only.
         val repsLine = today.map { it.weight }.distinct().sortedDescending().firstNotNullOfOrNull { w ->
             val now = today.filter { it.weight == w }.maxOf { it.reps }
             val before = earlier.filter { it.weight == w }.maxOfOrNull { it.reps }
             if (before != null && now > before) {
-                if (w == 0.0) "Most reps: $now (was $before)" else "Most reps at ${weight(w, unit)}: $now (was $before)"
+                if (w == 0.0) words.mostReps(now, before) else words.mostRepsAt(weight(w, unit), now, before)
             } else null
         }
         repsLine?.let { out += it }
@@ -67,7 +68,10 @@ object PersonalBests {
         val todayVolume = volume(today)
         val earlierVolume = earlierDays.maxOf { volume(it) }
         if (earlierVolume > 0 && todayVolume > earlierVolume) {
-            out += "Most volume: ${DecimalText.grouped(todayVolume.toString())} $unit (was ${DecimalText.grouped(earlierVolume.toString())} $unit)"
+            out += words.mostVolume(
+                "${DecimalText.grouped(todayVolume.toString())} $unit",
+                "${DecimalText.grouped(earlierVolume.toString())} $unit"
+            )
         }
         return out
     }
