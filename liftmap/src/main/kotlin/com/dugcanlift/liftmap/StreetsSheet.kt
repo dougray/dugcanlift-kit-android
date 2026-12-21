@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dugcanlift.kit.DclPalette
 import kotlinx.coroutines.CancellationException
@@ -208,15 +209,16 @@ internal fun StreetsSheet(
     val onAccent = Color(if (dark) DclPalette.ON_ACCENT else DclPalette.ON_ACCENT_LIGHT)
     val muted = Color(if (dark) DclPalette.MUTED else DclPalette.MUTED_LIGHT)
     val textColors = ButtonDefaults.textButtonColors(contentColor = accentText)
+    val words = rememberMapsWords()
 
     ModalBottomSheet(onDismissRequest = { cancel() }, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text(MapsText.SHEET_TITLE, style = MaterialTheme.typography.titleLarge, color = accentText)
+            Text(stringResource(R.string.liftmap_sheet_title), style = MaterialTheme.typography.titleLarge, color = accentText)
             Spacer(Modifier.height(12.dp))
             Text(name, style = MaterialTheme.typography.bodyLarge)
             if (showsRadius) {
                 Spacer(Modifier.height(12.dp))
-                Text(MapsText.STREETS_WITHIN, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.liftmap_streets_within), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(4.dp))
                 val choices = StreetAreaPlan.DETAIL_CHOICES
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -231,17 +233,17 @@ internal fun StreetsSheet(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(MapsText.sizeText(plan.estimatedBytes.toLong()), style = MaterialTheme.typography.bodyLarge)
+            Text(words.sizeText(plan.estimatedBytes.toLong()), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
-            Text(MapsText.SOURCE, style = MaterialTheme.typography.bodySmall, color = muted)
-            Text(MapsText.SERVER_LEARNS, style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(stringResource(R.string.liftmap_source), style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(stringResource(R.string.liftmap_server_learns), style = MaterialTheme.typography.bodySmall, color = muted)
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = muted)
 
             when (phase) {
                 Phase.Ready -> {}
                 Phase.Downloading -> {
                     Spacer(Modifier.height(16.dp))
-                    Text(MapsText.DOWNLOADING, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.liftmap_downloading), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(6.dp))
                     val (done, total) = progress
                     LinearProgressIndicator(
@@ -252,22 +254,22 @@ internal fun StreetsSheet(
                 }
                 Phase.Failed -> {
                     Spacer(Modifier.height(16.dp))
-                    Text(MapsText.FAILURE, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.liftmap_failure), style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { start() }, enabled = !stopping, colors = textColors) {
-                        Text(MapsText.TRY_AGAIN)
+                        Text(stringResource(R.string.liftmap_try_again))
                     }
                 }
             }
 
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { cancel() }, enabled = !stopping, colors = textColors) { Text(MapsText.CANCEL) }
+                TextButton(onClick = { cancel() }, enabled = !stopping, colors = textColors) { Text(stringResource(R.string.liftmap_cancel)) }
                 if (phase == Phase.Ready) {
                     Button(
                         onClick = { start() },
                         enabled = !stopping,
                         colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onAccent),
-                    ) { Text(MapsText.DOWNLOAD) }
+                    ) { Text(stringResource(R.string.liftmap_download)) }
                 }
             }
         }

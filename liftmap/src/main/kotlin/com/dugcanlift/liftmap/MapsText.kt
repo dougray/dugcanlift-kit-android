@@ -15,6 +15,11 @@ import kotlin.math.roundToLong
  * The words the Maps card and the streets sheet say, and the plans they ask
  * for -- the Swift kit's `MapsSection` / `StreetsSheet` copy, word for word,
  * kept out of the views so it can be tested.
+ *
+ * The screens read these words from this module's string table
+ * (`res/values/strings.xml`, through [MapsWords]) so they follow the app's
+ * language; the English there is this object's, character for character, and
+ * `MapsResourcesTest` fails if the two drift.
  */
 object MapsText {
     const val TITLE = "Maps"
@@ -83,8 +88,11 @@ object MapsText {
      * "Streets around 39.74, -104.99", as Nomad Pocket names its areas. No
      * place name: finding one would be a request.
      */
-    fun nameAround(point: Pair<Double, Double>) =
-        "Streets around " + String.format(Locale.US, "%.2f, %.2f", point.first, point.second)
+    fun nameAround(point: Pair<Double, Double>) = "Streets around " + coordinates(point)
+
+    /** "39.74, -104.99": always a decimal point, in every language. */
+    fun coordinates(point: Pair<Double, Double>): String =
+        String.format(Locale.US, "%.2f, %.2f", point.first, point.second)
 
     /**
      * The plan an area was downloaded with, for an update or a retry. A radius

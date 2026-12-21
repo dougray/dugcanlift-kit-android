@@ -32,8 +32,6 @@ object DeloadRule {
     /** The card's title. */
     const val TITLE = "A lighter week?"
 
-    private const val EXPLAINER = "A lighter week is about 10% less weight and half the sets, for 7 days."
-
     /**
      * A lighter week when at least two eligible lifts are stalled and they are at least half the
      * eligible ones, today is not before [snoozedUntil], and today is at least [GAP_DAYS] days
@@ -41,7 +39,13 @@ object DeloadRule {
      * with at least 4 sessions and one in the 14 days ending today (today and the 13 before).
      * Otherwise null.
      */
-    fun suggestion(lifts: List<Lift>, today: String, lastDeloadEnd: String?, snoozedUntil: String?): Suggestion? {
+    fun suggestion(
+        lifts: List<Lift>,
+        today: String,
+        lastDeloadEnd: String?,
+        snoozedUntil: String?,
+        words: DeloadWords = DeloadWords()
+    ): Suggestion? {
         if (snoozedUntil != null && today < snoozedUntil) return null
         if (lastDeloadEnd != null && DayKey.daysBetween(lastDeloadEnd, today) < GAP_DAYS) return null
         val eligible = lifts.filter { lift ->
@@ -50,7 +54,7 @@ object DeloadRule {
         }
         val stalled = eligible.filter(::isStalled).map { it.name }
         if (stalled.size < 2 || stalled.size * 2 < eligible.size) return null
-        return Suggestion(stalled, listOf("${names(stalled)} haven't beaten their best in $STALL_SESSIONS sessions.", EXPLAINER))
+        return Suggestion(stalled, listOf(words.stalled(names(stalled, words), STALL_SESSIONS), words.explainer))
     }
 
     /** The newest [STALL_SESSIONS] sessions' best is not above every earlier one's, at 0.01. */
@@ -65,10 +69,11 @@ object DeloadRule {
         if (!v.isFinite()) 0 else Math.round(Math.abs(v) * 100) * (if (v < 0) -1 else 1)
 
     /** "A and B", "A, B and C", "A, B and 2 more". */
-    internal fun names(list: List<String>): String = when {
-        list.size <= 2 -> list.joinToString(" and ")
-        list.size == 3 -> "${list[0]}, ${list[1]} and ${list[2]}"
-        else -> "${list[0]}, ${list[1]} and ${list.size - 2} more"
+    internal fun names(list: List<String>, words: DeloadWords = DeloadWords()): String = when {
+        list.size < 2 -> list.joinToString("")
+        list.size == 2 -> words.twoNames(list[0], list[1])
+        list.size == 3 -> words.threeNames(list[0], list[1], list[2])
+        else -> words.moreNames(list[0], list[1], list.size - 2)
     }
 
     /** `floor(top x 9 / 10 / step) x step`, only when above 0 and below [top]. */
@@ -83,7 +88,6 @@ object DeloadRule {
     fun sets(straightSets: Int): Int = ceil(straightSets / 2.0).toInt()
 
     /** "Lighter week: 165 lb, 2 sets of 8. About 10% under 185 lb." */
-    fun line(weight: Double, from: Double, sets: Int, reps: Int, unit: String): String =
-        "Lighter week: ${TrainText.number(weight)} $unit, $sets ${if (sets == 1) "set" else "sets"} of $reps. " +
-            "About 10% under ${TrainText.number(from)} $unit."
+    fun line(weight: Double, from: Double, sets: Int, reps: Int, unit: String, words: DeloadWords = DeloadWords()): String =
+        words.line("${TrainText.number(weight)} $unit", words.sets(sets), reps, "${TrainText.number(from)} $unit")
 }

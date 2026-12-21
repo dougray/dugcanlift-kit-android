@@ -254,6 +254,14 @@ Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
 
+### Words (another language)
+
+`liftcore` writes English. Every function that puts words on screen (cook mode's step label,
+a shared recipe or shopping list, the Dough tool, fill my week, day totals, the lighter week,
+new bests, warm-ups) takes an optional `words` argument (`Words.kt`), which an app fills from its
+own `strings.xml`; the defaults are the English the shared fixtures pin. A saved dough's ingredient
+lines, `CopyName`'s "copy", unit symbols and every wire value stay English.
+
 ## What's in `liftmap` (1.11.0)
 
 `liftmap` is an **Android library** (AGP, Compose, MapLibre
@@ -280,7 +288,12 @@ words. It draws a run over streets the person downloaded, and nothing else.
   client that refuses every call.
 - **`RouteMap`**, **`MapsCard`**, **`StreetsSheet`** -- the route over the
   streets (or the app's own canvas, passed as `fallback`, when no area covers
-  it), the Maps settings card, and the download sheet.
+  it), the Maps settings card, and the download sheet. Their words are in
+  `liftmap`'s own string table (`res/values/strings.xml`, every name
+  `liftmap_*`), so they follow the app's language, a per-app language
+  included; `values-es` is a first pass not yet reviewed by LIFT's testers.
+  `MapsText` keeps the English as plain strings, and `MapsResourcesTest`
+  fails if the table and `MapsText` drift apart.
 
 **Writes pause maps, by handshake.** Every write to the store goes through
 a writer -- `MapDownload.download` / `resume`, the download sheet, and

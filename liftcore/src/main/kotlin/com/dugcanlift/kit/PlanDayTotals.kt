@@ -53,7 +53,7 @@ object PlanDayTotals {
      * rounded once, last, half away from zero on its shortest decimal string, with no digit
      * grouping.
      */
-    fun lines(meals: List<Figures?>, goal: Figures?): List<String> {
+    fun lines(meals: List<Figures?>, goal: Figures?, words: PlanDayTotalsWords = PlanDayTotalsWords()): List<String> {
         val covered = meals.filterNotNull().filter { hasNutrition(it) }
         if (covered.isEmpty()) return emptyList()
         val sum = Figures(
@@ -66,14 +66,14 @@ object PlanDayTotals {
 
         fun of(figure: (Figures) -> Double, unit: String): String {
             val total = round(figure(sum))
-            return if (usableGoal == null) "$total$unit" else "$total of ${round(figure(usableGoal))}$unit"
+            return if (usableGoal == null) "$total$unit" else words.of(total, "${round(figure(usableGoal))}$unit")
         }
 
         var first = of(Figures::calories, " kcal")
-        if (covered.size < meals.size) first += " · from ${covered.size} of ${meals.size} meals"
+        if (covered.size < meals.size) first += " · ${words.fromMeals(covered.size, meals.size)}"
         return listOf(
             first,
-            "Protein ${of(Figures::proteinG, " g")} · Carbs ${of(Figures::carbsG, " g")} · Fat ${of(Figures::fatG, " g")}"
+            words.macros(of(Figures::proteinG, " g"), of(Figures::carbsG, " g"), of(Figures::fatG, " g"))
         )
     }
 

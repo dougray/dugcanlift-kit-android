@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dugcanlift.kit.DclPalette
@@ -66,6 +67,8 @@ fun MapsCard(
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
     var deleting by remember { mutableStateOf<StreetArea?>(null) }
     val scope = rememberCoroutineScope()
+    val words = rememberMapsWords()
+    val routeAreaName = stringResource(R.string.liftmap_route_area_name)
 
     /**
      * Removes an area off the main thread, once no map is reading the file.
@@ -87,55 +90,55 @@ fun MapsCard(
 
     fun offer(point: Pair<Double, Double>) {
         sheet = SheetRequest(
-            StreetAreaPlan(point.first, point.second, MapsText.STARTING_KM), MapsText.nameAround(point),
+            StreetAreaPlan(point.first, point.second, MapsText.STARTING_KM), words.nameAround(point),
             StreetsSheetMode.New, replacing = null, note = null,
         )
     }
 
     Card(modifier = modifier.fillMaxWidth(), border = BorderStroke(1.dp, border)) {
         Column(Modifier.padding(16.dp)) {
-            Text(MapsText.TITLE, style = MaterialTheme.typography.titleMedium, color = accentText)
+            Text(stringResource(R.string.liftmap_title), style = MaterialTheme.typography.titleMedium, color = accentText)
             Spacer(Modifier.height(8.dp))
             for (area in areas) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                         Text(area.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(MapsText.detailLine(area), style = MaterialTheme.typography.bodySmall, color = muted)
+                        Text(words.detailLine(area), style = MaterialTheme.typography.bodySmall, color = muted)
                     }
                     TextButton(onClick = {
                         sheet = SheetRequest(MapsText.replan(area), area.name, StreetsSheetMode.Update, area.id, null)
-                    }, colors = textColors) { Text(MapsText.UPDATE) }
-                    TextButton(onClick = { deleting = area }, colors = textColors) { Text(MapsText.DELETE) }
+                    }, colors = textColors) { Text(stringResource(R.string.liftmap_update)) }
+                    TextButton(onClick = { deleting = area }, colors = textColors) { Text(stringResource(R.string.liftmap_delete)) }
                 }
             }
             for (area in unfinished) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                         Text(area.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(MapsText.NOT_FINISHED, style = MaterialTheme.typography.bodySmall, color = muted)
+                        Text(stringResource(R.string.liftmap_not_finished), style = MaterialTheme.typography.bodySmall, color = muted)
                     }
                     TextButton(onClick = {
                         sheet = SheetRequest(MapsText.replan(area), area.name, StreetsSheetMode.Resume(area.id), null, null)
-                    }, colors = textColors) { Text(MapsText.TRY_AGAIN) }
-                    TextButton(onClick = { deleting = area }, colors = textColors) { Text(MapsText.DELETE) }
+                    }, colors = textColors) { Text(stringResource(R.string.liftmap_try_again)) }
+                    TextButton(onClick = { deleting = area }, colors = textColors) { Text(stringResource(R.string.liftmap_delete)) }
                 }
             }
             if (areas.isEmpty() && unfinished.isEmpty()) {
-                Text(MapsText.NONE, style = MaterialTheme.typography.bodyMedium, color = muted)
+                Text(stringResource(R.string.liftmap_none), style = MaterialTheme.typography.bodyMedium, color = muted)
             }
             here?.let { point ->
-                TextButton(onClick = { offer(point) }, colors = textColors) { Text(MapsText.AROUND_HERE) }
+                TextButton(onClick = { offer(point) }, colors = textColors) { Text(stringResource(R.string.liftmap_around_here)) }
             }
             lastRunStart?.let { point ->
-                TextButton(onClick = { offer(point) }, colors = textColors) { Text(MapsText.AROUND_LAST_RUN) }
+                TextButton(onClick = { offer(point) }, colors = textColors) { Text(stringResource(R.string.liftmap_around_last_run)) }
             }
             routeArea?.let { bounds ->
                 TextButton(onClick = {
-                    sheet = SheetRequest(StreetAreaPlan.forRoute(bounds), MapsText.ROUTE_AREA_NAME, StreetsSheetMode.New, null, routeNote)
-                }, colors = textColors) { Text(MapsText.FOR_ROUTE) }
+                    sheet = SheetRequest(StreetAreaPlan.forRoute(bounds), routeAreaName, StreetsSheetMode.New, null, routeNote)
+                }, colors = textColors) { Text(stringResource(R.string.liftmap_for_route)) }
             }
             Spacer(Modifier.height(4.dp))
-            Text(MapsText.FOOTER, style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(stringResource(R.string.liftmap_footer), style = MaterialTheme.typography.bodySmall, color = muted)
         }
     }
 
@@ -151,16 +154,16 @@ fun MapsCard(
     deleting?.let { area ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(MapsText.deleteTitle(area)) },
-            text = { Text(MapsText.DELETE_MESSAGE) },
+            title = { Text(words.deleteTitle(area)) },
+            text = { Text(stringResource(R.string.liftmap_delete_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
                     remove(area.id)
-                }, colors = textColors) { Text(MapsText.DELETE) }
+                }, colors = textColors) { Text(stringResource(R.string.liftmap_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }, colors = textColors) { Text(MapsText.CANCEL) }
+                TextButton(onClick = { deleting = null }, colors = textColors) { Text(stringResource(R.string.liftmap_cancel)) }
             },
         )
     }

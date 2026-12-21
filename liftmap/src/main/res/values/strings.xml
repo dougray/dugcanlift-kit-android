@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The words the Maps card, the streets sheet and the route map say. The English
+  is MapsText's, word for word (MapsResourcesTest checks it), which is the Swift
+  kit's MapsSection / StreetsSheet copy. Every name starts liftmap_, so an app's
+  own strings never collide with these.
+-->
+<resources>
+    <string name="liftmap_title">Maps</string>
+    <string name="liftmap_footer">Streets are drawn from areas you download. Nothing is sent while you look at a map.</string>
+    <string name="liftmap_none">No streets downloaded.</string>
+    <string name="liftmap_not_finished">Not finished</string>
+    <string name="liftmap_around_here">Download streets around here</string>
+    <string name="liftmap_around_last_run">Download streets around your last run</string>
+    <string name="liftmap_for_route">Download streets for this route</string>
+    <string name="liftmap_route_area_name">Streets for this route</string>
+    <string name="liftmap_update">Update</string>
+    <string name="liftmap_delete">Delete</string>
+    <string name="liftmap_try_again">Try again</string>
+    <string name="liftmap_cancel">Cancel</string>
+    <string name="liftmap_delete_message">You can download it again later.</string>
+    <!-- %1$s is the area's name. -->
+    <string name="liftmap_delete_title">Delete %1$s?</string>
+
+    <string name="liftmap_sheet_title">Download streets</string>
+    <string name="liftmap_download">Download</string>
+    <string name="liftmap_streets_within">Streets within</string>
+    <string name="liftmap_downloading">Downloading streets</string>
+    <string name="liftmap_source">OpenStreetMap data from OpenFreeMap</string>
+    <string name="liftmap_server_learns">OpenFreeMap learns which area you asked for, once.</string>
+    <string name="liftmap_failure">Couldn\'t finish. Try again to pick up where it stopped.</string>
+
+    <!-- %1$s is a file size from MapsText.fileSize, "40 MB". -->
+    <string name="liftmap_size_about">About %1$s</string>
+    <string name="liftmap_size_zero">Zero KB</string>
+    <plurals name="liftmap_size_bytes">
+        <item quantity="one">%d byte</item>
+        <item quantity="other">%d bytes</item>
+    </plurals>
+    <!-- %1$s is a latitude and longitude, "39.74, -104.99", always with a decimal point. -->
+    <string name="liftmap_streets_around">Streets around %1$s</string>
+
+    <!-- The route map's accessibility label. -->
+    <string name="liftmap_route">Route</string>
+</resources>
