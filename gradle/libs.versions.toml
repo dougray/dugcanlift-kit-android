@@ -6,7 +6,7 @@ junit = "4.13.2"
 agp = "9.5.3"
 composeBom = "2026.12.00"
 lifecycleRuntimeCompose = "2.8.7"
-maplibre = "13.8.0"
+maplibre = "13.8.1"
 # MapLibre's own OkHttp; declared only so MapNetworkGuard can hand MapLibre a client.
 okhttp = "5.5.1"
 androidxSqlite = "2.7.1"
