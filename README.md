@@ -254,6 +254,19 @@ Everything here stays boring and is covered by its own tests in
 `liftcore/src/test/` — a change reaches every consumer app with no way for
 any one of them to opt out.
 
+### Muscle figure and stretch finder (1.18.0)
+
+`MuscleFigure` (`MuscleFigure.kt`) is the same drawn front and back body the Swift kit and the web
+apps carry: `liftcore/src/main/resources/muscle-figure.json`, byte for byte, with its `.sha256`
+under `src/test/resources`; never edit either here. `MuscleRegion` names the 17 regions as the
+exercise dictionary names primary muscles and `resolve`s a name forgivingly. `MuscleShading.ofWorked`
+and `ofSets` give each region a tint from 0 to 1 (sets use count over the largest, floor 0.25), and
+`describeWorked` / `describePrimary` give the text equivalent ("Worked: glutes, quadriceps"), with
+the words passed in as `MuscleFigureWords` like every other kit sentence. `StretchFinder.stretches`
+lists the `stretching` category, optionally for one region. The kit draws nothing itself; the apps
+render the path strings with Compose. A stretch is an ordinary exercise, so no wire or backup format
+changes. Shaded, never graded.
+
 ### Words (another language)
 
 `liftcore` writes English. Every function that puts words on screen (cook mode's step label,
